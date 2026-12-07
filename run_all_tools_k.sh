@@ -11,19 +11,17 @@
 #         resumes from an existing CSV, so re-runs only do the missing plasmids)
 # Step 4: plot_figure_2_combined.R               -> figure_2_combined_k<SEED_SIZE>.png
 #         uses synbict_summary.csv (SYNBICT output), OUT_CSV, BLAST_PROKKA_CSV,
-#         and MEMORY_ROW -- a rendered PNG of the loading/memory panels, dropped
-#         in as row 4 (i j k). memory/scripts/run_plot.sh draws it from
-#         memory/data/; step 4 calls that itself if the PNG is not here yet.
-#         Set MEMORY_ROW=none for the a-h figure as it was before.
+#         and memory/data/*.json, from which it draws row 4 (panels i j k).
+#         Set DRAW_MEMORY=0 for the a-h figure as it was before.
 #
 # FROM_STEP (default 1) starts at a later step, e.g. FROM_STEP=3 to run only Prokka and the figure.
 #
 # Environment overrides: PYTHON (default python3), RSCRIPT (default Rscript; e.g.
 # ~/miniconda3/envs/synbict_r/bin/Rscript), SYNBICT_CSV (default synbict_summary.csv),
-# BLAST_PROKKA_CSV (default addgene_blast_prokka_all_1166_v2.csv) and MEMORY_ROW
-# (default figure_memory_row.png). Steps 3 and 4 need the
+# BLAST_PROKKA_CSV (default addgene_blast_prokka_all_1166_v2.csv) and DRAW_MEMORY
+# (default 1). Steps 3 and 4 need the
 # synbict_conda env for Prokka: set PYTHON to ~/miniconda3/envs/synbict_conda/bin/python.
-# Step 4 needs R with the 'png' or 'magick' package to composite row 4.
+# Step 4 needs R with jsonlite, to read memory/data/*.json for row 4.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -36,7 +34,6 @@ RSCRIPT="${RSCRIPT:-Rscript}"
 SYNBICT_CSV="${SYNBICT_CSV:-synbict_summary.csv}"
 BLAST_PROKKA_CSV="${BLAST_PROKKA_CSV:-addgene_blast_prokka_all_1166_v2.csv}"
 FROM_STEP="${FROM_STEP:-1}"
-MEMORY_ROW="${MEMORY_ROW:-figure_memory_row.png}"
 
 if [ "$FROM_STEP" -le 1 ]; then
   echo "== Step 1: aligning (seed size ${SEED_SIZE}) -> ${JSON_OUT}"
@@ -54,22 +51,7 @@ if [ "$FROM_STEP" -le 3 ]; then
 fi
 
 if [ "$FROM_STEP" -le 4 ]; then
-  # Row 4 is a rendered PNG, not data. memory/scripts/run_plot.sh draws it from
-  # memory/data/*.json alone -- no aligners, no libraries, about a second -- so
-  # just draw it if it is not here. Re-measuring it is a separate job; see
-  # memory/README.md.
-  if [ "$MEMORY_ROW" != "none" ] && [ ! -f "$MEMORY_ROW" ]; then
-    if [ -x memory/scripts/run_plot.sh ]; then
-      echo "== Step 4: drawing the memory row -> ${MEMORY_ROW}"
-      case "$MEMORY_ROW" in /*) _pre="${MEMORY_ROW%.png}";; *) _pre="$PWD/${MEMORY_ROW%.png}";; esac
-      FIGURE_PREFIX="$_pre" memory/scripts/run_plot.sh >/dev/null
-    else
-      echo "== Step 4: no memory row at ${MEMORY_ROW}; building rows a-h only" >&2
-    fi
-  fi
-
   FIG_OUT="figure_2_combined_k${SEED_SIZE}.png"
-  echo "== Step 4: figure (SYNBICT: ${SYNBICT_CSV}, all tools: ${CSV_OUT}, BLASTN+Prokka: ${BLAST_PROKKA_CSV}, memory row: ${MEMORY_ROW}) -> ${FIG_OUT}"
-  MEMORY_ROW="$MEMORY_ROW" \
-    "$RSCRIPT" plot_figure_2_combined.R "$SYNBICT_CSV" "$CSV_OUT" "$FIG_OUT" "$BLAST_PROKKA_CSV"
+  echo "== Step 4: figure (SYNBICT: ${SYNBICT_CSV}, all tools: ${CSV_OUT}, BLASTN+Prokka: ${BLAST_PROKKA_CSV}, memory: memory/data) -> ${FIG_OUT}"
+  "$RSCRIPT" plot_figure_2_combined.R "$SYNBICT_CSV" "$CSV_OUT" "$FIG_OUT" "$BLAST_PROKKA_CSV"
 fi

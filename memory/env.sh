@@ -38,9 +38,10 @@ export SEQ_DIR=${SEQ_DIR:-$(_pick "$REPO/data/cello_sequences" \
                                   "$V2_ROOT/test_bundle/cello/sequences" '0x*.fasta')}
 
 # ── outputs ──────────────────────────────────────────────────────────────────
-# The figure lands at the repository root, where plot_figure_2_combined.R
-# picks it up as row 4 (its MEMORY_ROW default).
-export FIGURE_PREFIX=${FIGURE_PREFIX:-$REPO/figure_memory_row}
+# A standalone rendering of the memory row, for looking at it on its own.
+# Figure 2 does NOT read this: plot_figure_2_combined.R draws panels i j k
+# itself, from the same memory/data/*.json.
+export FIGURE_PREFIX=${FIGURE_PREFIX:-$MEM_DIR/figure_memory_row}
 
 # Scratch: generated libraries, part stores, aligner indexes, annotation
 # output. Reaches ~1.5 GB with the replicated sweep. Safe to delete.

@@ -4,13 +4,13 @@
 # Row 1  tool comparison (BLASTN fast & accurate)          a b c
 # Row 2  per-plasmid dominance (what equal medians hide)   d e
 # Row 3  BLASTN vs BLASTN (exact / similar / +Prokka)      f g h
-# Row 4  library loading and annotation memory             i j k   (composited PNG)
+# Row 4  library loading and annotation memory             i j k
 # Boxplot logic copied from plot_figure_2_synbict_sample.R; dominance from
 # plot_dominance.R. BLASTN data read from addgene_summary_seed11.csv (word_size 11).
 # The original plot_figure_2_synbict_sample.R is left unchanged.
 suppressMessages({
   library(dplyr); library(ggplot2); library(tidyr)
-  library(cowplot)
+  library(cowplot); library(jsonlite)
 })
 set.seed(1)
 
@@ -170,45 +170,172 @@ pB <- ggplot(ceil, aes(tool, mx, fill = factor(is_b))) +
         plot.subtitle = element_text(size=10, colour="grey35"),
         axis.text.x = element_text(angle = 18, hjust = 1, size = 10))
 
-# ── output size ────────────────────────────────────────────────────
-FIG_W    <- 16                    # inches; rows 1-3 occupy FIG_H of height
-FIG_H    <- 14
-BASE_RH  <- c(1, 0.92, 1)         # relative heights of rows 1-3
+# ── output size ──────────────────────────────────────────────────────────────
+FIG_W   <- 16                     # inches
+FIG_H   <- 14                     # inches taken by rows 1-3
+BASE_RH <- c(1, 0.92, 1)          # relative heights of rows 1-3
+MEM_H   <- 4.9                    # inches taken by row 4
 
-# ── row 4: the memory panels, composited from a rendered PNG ───────────
-# MEMORY_ROW=<path> (default figure_memory_row.png; "none" leaves the row out).
-# The PNG comes from SYNBICT_experiment_and_analysis/figure2_memory
-# (scripts/run_plot.sh) and already carries its own i/j/k panel letters, so it
-# is dropped in as-is rather than redrawn here. It is 4,250 px wide and lands
-# in 3,200 px, so it is downscaled, not stretched; at that scale its 20 pt
-# panel letters read as 18.8 pt against this figure's 18 pt, and its 13/10 pt
-# titles and axis labels as 12.2/9.4 pt. Close enough to pass as one figure.
-#
-# A missing file or a missing raster package is a warning, not an error: the
-# figure is then built from rows 1-3 alone, as it was before.
-MEMORY_ROW <- Sys.getenv("MEMORY_ROW", "figure_memory_row.png")
-mem_row <- NULL
-mem_in  <- 0            # the row's height in inches, once it is full width
-if (!MEMORY_ROW %in% c("", "none")) {
-  have_png    <- requireNamespace("png",    quietly = TRUE)
-  have_magick <- requireNamespace("magick", quietly = TRUE)
-  if (!file.exists(MEMORY_ROW)) {
-    warning("MEMORY_ROW not found: ", MEMORY_ROW, " -- building without row 4")
-  } else if (!have_png && !have_magick) {
-    warning("neither the 'png' nor the 'magick' package is installed",
-            " -- building without row 4")
-  } else {
-    if (have_png) {
-      img <- png::readPNG(MEMORY_ROW)
-      wh  <- c(dim(img)[2], dim(img)[1])          # readPNG is (rows, cols, ch)
-    } else {
-      img <- magick::image_read(MEMORY_ROW)
-      inf <- magick::image_info(img)
-      wh  <- c(inf$width, inf$height)
-    }
-    mem_row <- ggdraw() + draw_grob(grid::rasterGrob(img, interpolate = TRUE))
-    mem_in  <- FIG_W * wh[2] / wh[1]              # keep the PNG's aspect ratio
+# ── row 4 data: library loading and annotation memory (panels i j k) ─────────
+# Drawn here from memory/data/*.json, not composited from a rendered PNG, so
+# the whole of Figure 2 comes out of one script with one set of fonts, scales
+# and themes. memory/scripts/plot_memory_row.py reads the same JSON and draws
+# the row on its own; this is the version that goes into the figure.
+MEM_DIR    <- Sys.getenv("MEM_DIR",    "memory/data")
+MEM_REAL   <- Sys.getenv("MEM_REAL",   file.path(MEM_DIR, "loading_real.json"))
+MEM_SYNTH  <- Sys.getenv("MEM_SYNTH",  file.path(MEM_DIR, "loading.json"))
+MEM_PANELK <- Sys.getenv("MEM_PANELK", file.path(MEM_DIR, "panel_k"))
+# DRAW_MEMORY=0 (or the older MEMORY_ROW=none) builds rows a-h alone.
+DRAW_MEMORY <- Sys.getenv("DRAW_MEMORY", "1") != "0" &&
+               Sys.getenv("MEMORY_ROW", "") != "none"
+
+V1C <- "#9E9E9E"   # SYNBICT 1
+V2C <- "#0072B2"   # SYNBICT 2, per-process
+V2BC <- "#56B4E9"  # SYNBICT 2, one-time -bi build
+
+# Line style says which stage: solid is paid by every process, dashed is the
+# one-time build. Marker fill says which library series: filled for real jet
+# parts, open for the replicated library that carries the trend past the real
+# library's 4,889-part ceiling.
+STAGE_LAB <- c(v1       = "SYNBICT 1: load library\n+ build trie (every process)",
+               v2_build = "SYNBICT 2: build store\n(-bi, once per library)",
+               v2_open  = "SYNBICT 2: open store (every process)")
+STAGE_COL <- c(v1 = V1C, v2_build = V2BC, v2_open = V2C)
+STAGE_LTY <- c(v1 = "solid", v2_build = "dashed", v2_open = "solid")
+# stage x series -> plotting character. Filled for real, hollow for replicated.
+STAGE_SHP <- c(v1.real = 16, v2_build.real = 15, v2_open.real = 16,
+               v1.replicated = 1, v2_build.replicated = 0, v2_open.replicated = 1)
+
+read_loading <- function(path, series) {
+  if (!file.exists(path)) return(NULL)
+  d <- jsonlite::fromJSON(path)
+  bind_rows(lapply(names(STAGE_LAB), function(st) {
+    # A stage that errored or timed out carries {error, wall} and no seconds.
+    if (is.null(d[[st]]) || is.null(d[[st]]$seconds)) return(NULL)
+    data.frame(parts = d$parts, stage = st, series = series,
+               seconds = d[[st]]$seconds, peak_mb = d[[st]]$peak_mb)
+  })) %>% filter(!is.na(seconds), seconds > 0, peak_mb > 0)
+}
+
+mem_load <- bind_rows(read_loading(MEM_REAL, "real"),
+                      read_loading(MEM_SYNTH, "replicated"))
+if (DRAW_MEMORY && nrow(mem_load) == 0) {
+  warning("no loading JSON under ", MEM_DIR, " -- building rows a-h only")
+  DRAW_MEMORY <- FALSE
+}
+
+# ── row 4 panels ─────────────────────────────────────────────────────────────
+if (DRAW_MEMORY) {
+  mem_load$stage  <- factor(mem_load$stage, levels = names(STAGE_LAB))
+  mem_load$series <- factor(mem_load$series, levels = c("real", "replicated"))
+  mem_load$key    <- paste(mem_load$stage, mem_load$series, sep = ".")
+  real_max <- max(mem_load$parts[mem_load$series == "real"])
+
+  # One tick per decade, labelled 10^n, as the matplotlib version had.
+  log_lab <- function(x) parse(text = paste0("10^", log10(x)))
+  decades <- function(x) 10^seq(floor(log10(min(x))), ceiling(log10(max(x))))
+
+  plot_loading <- function(yvar, ylabel, title) {
+    ggplot(mem_load, aes(parts, .data[[yvar]])) +
+      # The real library ends at 4,889 parts; say so rather than leaving the
+      # reader to wonder why the filled markers stop.
+      geom_vline(xintercept = real_max, colour = "grey70",
+                 linetype = "dotted", linewidth = 0.4) +
+      geom_line(aes(colour = stage, linetype = stage, group = key,
+                    linewidth = series, alpha = series)) +
+      geom_point(aes(colour = stage, shape = key, size = series,
+                     alpha = series)) +
+      scale_colour_manual(values = STAGE_COL, labels = STAGE_LAB, name = NULL) +
+      scale_linetype_manual(values = STAGE_LTY, labels = STAGE_LAB, name = NULL) +
+      scale_shape_manual(values = STAGE_SHP, guide = "none") +
+      scale_linewidth_manual(values = c(real = 1.0, replicated = 0.5),
+                             guide = "none") +
+      scale_size_manual(values = c(real = 2.3, replicated = 2.0),
+                        guide = "none") +
+      scale_alpha_manual(values = c(real = 1, replicated = 0.85),
+                         guide = "none") +
+      scale_x_log10(breaks = decades, labels = log_lab) +
+      scale_y_log10(breaks = decades, labels = log_lab) +
+      labs(title = title, x = "Library size (parts)", y = ylabel) +
+      theme_classic() +
+      theme(plot.title = element_text(face = "bold", size = 13),
+            axis.text = element_text(size = 10),
+            panel.grid.major.y = element_line(color = "grey80",
+                                              linetype = "dashed"))
   }
+
+  pI <- plot_loading("seconds", "Time (s)", "Library Loading Time") +
+    theme(legend.position = "inside", legend.position.inside = c(0, 1),
+          legend.justification = c(0, 1), legend.text = element_text(size = 8),
+          legend.key.height = unit(1.15, "lines"),
+          legend.background = element_blank(), legend.key = element_blank())
+
+  # Panel j would only repeat panel i's stage legend, so it carries the series
+  # legend instead; neither then sits on top of the flat open-store line.
+  leg_series <- get_legend(
+    ggplot(data.frame(x = 1:2, y = 1:2,
+                      s = factor(c(sprintf("real jet parts (to %s)",
+                                           format(real_max, big.mark = ",")),
+                                   "replicated library"),
+                                 levels = c(sprintf("real jet parts (to %s)",
+                                                    format(real_max, big.mark = ",")),
+                                            "replicated library"))),
+           aes(x, y, shape = s)) +
+      geom_point(size = 2.3, colour = "#555555") +
+      scale_shape_manual(values = c(16, 1), name = "Library series") +
+      theme_classic() +
+      theme(legend.text = element_text(size = 8),
+            legend.title = element_text(size = 8),
+            legend.key = element_blank()))
+
+  pJ <- ggdraw(plot_loading("peak_mb", "Peak memory (MB)",
+                            "Library Loading Memory") +
+                 theme(legend.position = "none")) +
+    draw_grob(leg_series, x = 0.12, y = 0.52, width = 0.45, height = 0.40)
+
+  # Panel k. Peak RSS is parent + exec'd children (mem_profile_peak.py), not
+  # /usr/bin/time's largest single process: %M reported the Python process in
+  # every case and never the aligner, which made all the tools look identical.
+  # Prokka is left out -- its peak is dominated by the pipeline of tools Prokka
+  # itself runs, so it is not comparable with a single aligner call.
+  K_ORDER <- c(flashtext = "FlashText", bwa_exact = "BWA",
+               minimap2_exact = "Minimap2", blast_exact = "BLASTN")
+  k_files <- if (dir.exists(MEM_PANELK))
+    list.files(MEM_PANELK, "\\.json$", full.names = TRUE) else character(0)
+  kd <- bind_rows(lapply(k_files, function(f) {
+    j <- jsonlite::fromJSON(f)
+    data.frame(config = j$config, target = basename(j$target),
+               peak = j$global_peak_mb)
+  }))
+  kd <- kd %>% filter(config %in% names(K_ORDER)) %>%
+    mutate(tool = factor(K_ORDER[config], levels = unname(K_ORDER)),
+           version = ifelse(config == "flashtext", "SYNBICT 1", "SYNBICT 2"))
+  n_targets <- length(unique(kd$target))
+  ks <- kd %>% group_by(tool, version) %>%
+    summarise(mean_mb = mean(peak), .groups = "drop")
+
+  pK <- ggplot(ks, aes(tool, mean_mb, fill = version)) +
+    geom_col(width = 0.52, colour = "white") +
+    geom_point(data = kd, aes(tool, peak), inherit.aes = FALSE,
+               position = position_jitter(width = 0.10, height = 0, seed = 1),
+               shape = 21, fill = "white", colour = "grey25",
+               size = 1.3, stroke = 0.45) +
+    geom_text(aes(label = format(round(mean_mb), big.mark = ",", trim = TRUE)),
+              vjust = -0.7, size = 3.4) +
+    scale_fill_manual(values = c("SYNBICT 1" = V1C, "SYNBICT 2" = "#E69F00"),
+                      name = NULL) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.18)),
+                       labels = function(x) format(x, big.mark = ",",
+                                                   scientific = FALSE, trim = TRUE)) +
+    labs(title = "Annotation Peak Memory", x = NULL, y = "Peak memory (MB)") +
+    theme_classic() +
+    theme(plot.title = element_text(face = "bold", size = 13),
+          axis.text = element_text(size = 10),
+          legend.position = "inside", legend.position.inside = c(1, 1),
+          legend.justification = c(1, 1), legend.text = element_text(size = 9),
+          legend.background = element_blank(), legend.key = element_blank(),
+          panel.grid.major.y = element_line(color = "grey80",
+                                            linetype = "dashed"))
 }
 
 # ── assemble: 3 titled rows ──────────────────────────────────────────────────
@@ -241,15 +368,39 @@ row3 <- titled(
 
 rows <- list(row1, row2, row3)
 rel  <- BASE_RH
-if (!is.null(mem_row)) {
-  # rel_heights are a shared scale: FIG_H inches span sum(BASE_RH), so the
-  # memory row's share is its own height measured in those same units.
-  rows <- c(rows, list(mem_row))
-  rel  <- c(rel, mem_in * sum(BASE_RH) / FIG_H)
+mem_in <- 0
+if (DRAW_MEMORY) {
+  cap <- function(txt) ggdraw() +
+    draw_label(txt, size = 8.5, colour = "grey40", x = 0.035, hjust = 0)
+  row4 <- titled(
+    plot_grid(
+      plot_grid(pI, pJ, pK, nrow = 1, rel_widths = c(1, 1, 1.6),
+                labels = c("i", "j", "k"),
+                label_fontface = "bold", label_size = LB),
+      plot_grid(
+        cap(sprintf(paste("i, j  Filled markers: subsets of the jet libraries",
+                          "(real parts, to %s). Open markers: the 133 CIDAR parts",
+                          "replicated to %s, which carry the trend past the real",
+                          "library. Dotted rule marks the real library's size."),
+                    format(real_max, big.mark = ","),
+                    format(max(mem_load$parts), big.mark = ","))),
+        cap(sprintf(paste("k  Exact mode, %d plasmids, same library. Bar = mean,",
+                          "dots = each plasmid. Peak = the whole process tree, so",
+                          "the aligner's own memory is included. Prokka omitted:",
+                          "its peak is its internal tool pipeline."), n_targets)),
+        ncol = 1),
+      ncol = 1, rel_heights = c(1, 0.13)),
+    paste("Loading and memory: SYNBICT 1 rebuilds the library in every process;",
+          "SYNBICT 2 builds it once and opens it from disk"))
+  # rel_heights are a shared scale: FIG_H inches span sum(BASE_RH), so row 4's
+  # share is its own height measured in those same units.
+  rows   <- c(rows, list(row4))
+  mem_in <- MEM_H
+  rel    <- c(rel, MEM_H * sum(BASE_RH) / FIG_H)
 }
 fig <- plot_grid(plotlist = rows, ncol = 1, rel_heights = rel)
 OUT <- if (length(args) >= 3) args[3] else
   if (SHOW_TITLES) "figure_2_combined.png" else "figure_2_combined_journal.png"
 ggsave(OUT, fig, width = FIG_W, height = FIG_H + mem_in, dpi = 200, bg = "white")
-cat("wrote", OUT, " (", FIG_W, "x", FIG_H + mem_in, "in",
-    if (is.null(mem_row)) ", rows a-h" else ", rows a-k", ")\n", sep = "")
+cat("wrote ", OUT, " (", FIG_W, " x ", FIG_H + mem_in, " in, rows a-",
+    if (DRAW_MEMORY) "k" else "h", ")\n", sep = "")

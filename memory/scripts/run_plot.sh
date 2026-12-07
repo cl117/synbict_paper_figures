@@ -1,8 +1,12 @@
 #!/bin/bash
-# Draw Figure 2 i/j/k from the saved JSON. Reads nothing but memory/data/, so
-# it re-runs in a second without repeating any measurement. The output lands at
-# the repository root as figure_memory_row.png/.pdf, which is where
-# plot_figure_2_combined.R expects row 4.
+# Draw a standalone copy of panels i/j/k from the saved JSON, as
+# memory/figure_memory_row.{png,pdf}. Reads nothing but memory/data/, so it
+# re-runs in a second without repeating any measurement.
+#
+# Figure 2 does not use this. plot_figure_2_combined.R draws the same three
+# panels in ggplot from the same JSON, so that the whole figure comes out of
+# one script. This script is for looking at the row on its own, and as the
+# second implementation that the ggplot one was checked against.
 set -e
 source "$(dirname "$0")/../env.sh"
 python "$SCRIPTS/plot_memory_row.py" \

@@ -1,10 +1,14 @@
 # Figure 2 i/j/k — library loading and annotation memory
 
 Everything needed to regenerate the three memory panels: the scripts and the
-measured data. `scripts/run_plot.sh` redraws `../figure_memory_row.png` from
-`data/` in about a second; `plot_figure_2_combined.R` then composites that PNG
-into Figure 2 as row 4. The three measurement steps take roughly 25 minutes
-together and overwrite `data/`.
+measured data. Figure 2 reads `data/*.json` directly -- `plot_figure_2_combined.R`
+draws panels i, j and k in ggplot -- so nothing here has to run for the figure
+to be redrawn. The three measurement steps take roughly 25 minutes together and
+overwrite `data/`.
+
+`scripts/run_plot.sh` draws the same three panels in matplotlib, as
+`figure_memory_row.png`, for looking at the row on its own. The two
+implementations were cross-checked against each other and agree exactly.
 
 | panel | what it shows |
 |---|---|
@@ -42,7 +46,7 @@ scripts/
   run_loading.sh      2.  panels i and j
   run_panel_k.sh      3.  panel k
   run_annotation.sh   (.) per-plasmid annotation timings, not in the figure
-  run_plot.sh         4.  draw ../figure_memory_row.{png,pdf} from data/
+  run_plot.sh         (.) standalone figure_memory_row.{png,pdf} from data/
   check_inputs.sh         are all the inputs present?
   subset_library.py       N real parts cut from the jet libraries
   make_library.py         the 133 CIDAR parts replicated to N
@@ -77,7 +81,7 @@ memory_section_notes.md     working notes and the paper prose drafts
 
 - `$WORK` = `/tmp/synbict_fig2`, scratch for generated libraries and indexes
   (~1.5 GB, safe to delete);
-- `$FIGURE_PREFIX` = `<repo>/figure_memory_row`, where row 4 is written.
+- `$FIGURE_PREFIX` = `memory/figure_memory_row`, for the standalone row.
 
 Neither input set is copied into this repository: `data/**/*.xml` is ignored and
 the FASTAs are already tracked in SYNBICT. `data/jet_libs/` and
@@ -99,9 +103,10 @@ Override any of them in the environment: `WORK=/data/fig2 ./scripts/run_loading.
 ./scripts/check_inputs.sh      # verifies everything below
 ```
 
-**The figure itself needs nothing outside this directory.** `run_plot.sh` reads
-only `data/*.json`, all of which are committed here, and Python with
-matplotlib. Rows i/j/k can be redrawn on a bare checkout.
+**The figure itself needs nothing outside this directory.** Both plotters read
+only `data/*.json`, all of which are committed here -- the R one needs
+`jsonlite`, the Python one `matplotlib`. Rows i/j/k can be redrawn on a bare
+checkout.
 
 **Re-measuring** additionally needs, none of it copied here:
 
@@ -130,10 +135,11 @@ cd memory
 ./scripts/run_libraries.sh    #  ~3 min, writes $WORK/{real,libs}/*.xml
 ./scripts/run_loading.sh      # ~17 min, writes data/loading_real.json, data/loading.json
 ./scripts/run_panel_k.sh      #  ~6 min, writes data/panel_k/*.json
-./scripts/run_plot.sh         #    ~1 s, writes ../figure_memory_row.{png,pdf}
+./scripts/run_plot.sh         #    ~1 s, writes figure_memory_row.{png,pdf}
 ```
 
-Only the last step is needed to redraw the figure.
+None of these is needed to redraw Figure 2: `../run_all_tools_k.sh` with
+`FROM_STEP=4` reads `data/*.json` and draws the panels itself.
 
 Most of `run_loading.sh` is one measurement: SYNBICT 1 at 30,000 parts takes
 12.7 minutes by itself. `MAXMEM_GB=22` caps the address space so a stage that
