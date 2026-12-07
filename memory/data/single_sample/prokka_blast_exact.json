@@ -1,0 +1,40 @@
+{
+  "config": "prokka_blast_exact",
+  "target": "/home/sophi/git_repo/SYNBICT_experiment_and_analysis/addgene100006.xml",
+  "libdir": "/home/sophi/git_repo/SYNBICT/example/jet_libs",
+  "global_peak_mb": 602.91015625,
+  "peak_phase": "align_prokka",
+  "phases": [
+    {
+      "phase": "load_target",
+      "seconds": 0.01022125100280391,
+      "peak_mb": 75.45703125,
+      "tool_mb": 0.0
+    },
+    {
+      "phase": "open_store",
+      "seconds": 0.001772423001966672,
+      "peak_mb": 76.55859375,
+      "tool_mb": 0.0
+    },
+    {
+      "phase": "align",
+      "seconds": 0.12342657699991832,
+      "peak_mb": 147.3515625,
+      "tool_mb": 70.7109375
+    },
+    {
+      "phase": "align_prokka",
+      "seconds": 1.8098488220020954,
+      "peak_mb": 602.91015625,
+      "tool_mb": 526.1796875
+    },
+    {
+      "phase": "annotate",
+      "seconds": 0.014918198001396377,
+      "peak_mb": 77.05078125,
+      "tool_mb": 0.0
+    }
+  ],
+  "matches": 3
+}

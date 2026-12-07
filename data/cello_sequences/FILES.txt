@@ -1,0 +1,17 @@
+# cello_sequences -- annotation targets for panel k and for run_annotation.sh
+#
+# Source: SYNBICT/test_bundle/cello/sequences/ (tracked there; not copied here).
+# Read by: memory/scripts/run_panel_k.sh and run_annotation.sh via $SEQ_DIR.
+# memory/env.sh uses this folder when it holds 0x*.fasta, else the SYNBICT checkout.
+#
+# 8 of the 66 plasmids in that folder. Exactly these, in this order:
+#
+size        file
+6476        0x01.fasta
+5639        0x04.fasta
+6684        0x06.fasta
+3926        0x07.fasta
+4802        0x08.fasta
+4770        0x0B.fasta
+3916        0x0E.fasta
+5890        0x19.fasta

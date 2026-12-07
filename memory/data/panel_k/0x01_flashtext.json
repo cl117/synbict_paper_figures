@@ -1,0 +1,34 @@
+{
+  "config": "flashtext",
+  "target": "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x01.fasta",
+  "libdir": "/home/sophi/git_repo/SYNBICT/example/jet_libs",
+  "global_peak_mb": 1506.7109375,
+  "peak_phase": "annotate",
+  "phases": [
+    {
+      "phase": "load_target",
+      "seconds": 0.5123183560026519,
+      "peak_mb": 68.3125,
+      "tool_mb": 0.0
+    },
+    {
+      "phase": "load_library",
+      "seconds": 44.684945465000055,
+      "peak_mb": 654.19140625,
+      "tool_mb": 0.0
+    },
+    {
+      "phase": "build_trie",
+      "seconds": 3.120782470999984,
+      "peak_mb": 1505.625,
+      "tool_mb": 0.0
+    },
+    {
+      "phase": "annotate",
+      "seconds": 0.14139990799958468,
+      "peak_mb": 1506.7109375,
+      "tool_mb": 0.0
+    }
+  ],
+  "features": 4889
+}

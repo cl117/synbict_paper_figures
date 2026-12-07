@@ -1,0 +1,34 @@
+{
+  "config": "minimap2_exact",
+  "target": "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x07.fasta",
+  "libdir": "/home/sophi/git_repo/SYNBICT/example/jet_libs",
+  "global_peak_mb": 127.9140625,
+  "peak_phase": "align",
+  "phases": [
+    {
+      "phase": "load_target",
+      "seconds": 0.4136288439985947,
+      "peak_mb": 77.859375,
+      "tool_mb": 0.0
+    },
+    {
+      "phase": "open_store",
+      "seconds": 0.0019146359991282225,
+      "peak_mb": 78.82421875,
+      "tool_mb": 0.0
+    },
+    {
+      "phase": "align",
+      "seconds": 0.15383640300206025,
+      "peak_mb": 127.9140625,
+      "tool_mb": 49.0625
+    },
+    {
+      "phase": "annotate",
+      "seconds": 0.17266531499990379,
+      "peak_mb": 81.703125,
+      "tool_mb": 0.0
+    }
+  ],
+  "matches": 27
+}

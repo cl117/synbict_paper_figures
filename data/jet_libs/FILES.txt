@@ -1,0 +1,21 @@
+# jet_libs -- feature libraries read by the memory experiments and by step 1
+#
+# Source: SYNBICT/example/jet_libs/ (tracked there; not copied here).
+# Read by: memory/scripts/{subset_library,make_library,mem_profile_peak}.py
+#          via $JET_LIBS, and by test_synbict_all_tools_new_parameter.py.
+# memory/env.sh uses this folder when it holds *.xml, else the SYNBICT checkout.
+#
+# All 10 are read. 7,616 ComponentDefinitions, 4,889 of them DNA, 2.39 Mbase.
+# make_library.py reads only the 2 CIDAR files (the 133 replicated parts).
+#
+size        used-by    file
+44764       all        Anderson_Promoters_Anderson_Lab_collection.xml
+340242      all+make   CIDAR_MoClo_Extension_Kit_Volume_I_Murray_Lab_collection.xml
+65176       all+make   CIDAR_MoClo_Toolkit_Densmore_Lab_collection.xml
+1376        all        EcoFlex_MoClo_Toolkit_Freemont_Lab_collection.xml
+165666      all        Itaconic_Acid_Pathway_Voigt_Lab_collection.xml
+233712      all        MoClo_Yeast_Toolkit_Dueber_Lab_collection.xml
+1390886     all        Natural_and_Synthetic_Terminators_Voigt_Lab_collection.xml
+55902       all        Pichia_MoClo_Toolkit_Lu_Lab_collection.xml
+27862735    all        bsu.xml
+865583      all        cello_library.xml

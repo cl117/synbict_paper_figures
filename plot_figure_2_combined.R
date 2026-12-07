@@ -1,8 +1,10 @@
 #!/usr/bin/env Rscript
-# Combined Figure 2: the original 2x3 boxplots PLUS a per-plasmid dominance row.
-# Row 1  tool comparison (BLASTN fast & accurate)
-# Row 2  per-plasmid dominance (what equal medians hide) + ceiling
-# Row 3  BLASTN vs BLASTN (exact / similar / +Prokka)
+# Combined Figure 2: the original 2x3 boxplots PLUS a per-plasmid dominance row
+# PLUS the loading/memory row.
+# Row 1  tool comparison (BLASTN fast & accurate)          a b c
+# Row 2  per-plasmid dominance (what equal medians hide)   d e
+# Row 3  BLASTN vs BLASTN (exact / similar / +Prokka)      f g h
+# Row 4  library loading and annotation memory             i j k   (composited PNG)
 # Boxplot logic copied from plot_figure_2_synbict_sample.R; dominance from
 # plot_dominance.R. BLASTN data read from addgene_summary_seed11.csv (word_size 11).
 # The original plot_figure_2_synbict_sample.R is left unchanged.
@@ -168,6 +170,47 @@ pB <- ggplot(ceil, aes(tool, mx, fill = factor(is_b))) +
         plot.subtitle = element_text(size=10, colour="grey35"),
         axis.text.x = element_text(angle = 18, hjust = 1, size = 10))
 
+# ── output size ────────────────────────────────────────────────────
+FIG_W    <- 16                    # inches; rows 1-3 occupy FIG_H of height
+FIG_H    <- 14
+BASE_RH  <- c(1, 0.92, 1)         # relative heights of rows 1-3
+
+# ── row 4: the memory panels, composited from a rendered PNG ───────────
+# MEMORY_ROW=<path> (default figure_memory_row.png; "none" leaves the row out).
+# The PNG comes from SYNBICT_experiment_and_analysis/figure2_memory
+# (scripts/run_plot.sh) and already carries its own i/j/k panel letters, so it
+# is dropped in as-is rather than redrawn here. It is 4,250 px wide and lands
+# in 3,200 px, so it is downscaled, not stretched; at that scale its 20 pt
+# panel letters read as 18.8 pt against this figure's 18 pt, and its 13/10 pt
+# titles and axis labels as 12.2/9.4 pt. Close enough to pass as one figure.
+#
+# A missing file or a missing raster package is a warning, not an error: the
+# figure is then built from rows 1-3 alone, as it was before.
+MEMORY_ROW <- Sys.getenv("MEMORY_ROW", "figure_memory_row.png")
+mem_row <- NULL
+mem_in  <- 0            # the row's height in inches, once it is full width
+if (!MEMORY_ROW %in% c("", "none")) {
+  have_png    <- requireNamespace("png",    quietly = TRUE)
+  have_magick <- requireNamespace("magick", quietly = TRUE)
+  if (!file.exists(MEMORY_ROW)) {
+    warning("MEMORY_ROW not found: ", MEMORY_ROW, " -- building without row 4")
+  } else if (!have_png && !have_magick) {
+    warning("neither the 'png' nor the 'magick' package is installed",
+            " -- building without row 4")
+  } else {
+    if (have_png) {
+      img <- png::readPNG(MEMORY_ROW)
+      wh  <- c(dim(img)[2], dim(img)[1])          # readPNG is (rows, cols, ch)
+    } else {
+      img <- magick::image_read(MEMORY_ROW)
+      inf <- magick::image_info(img)
+      wh  <- c(inf$width, inf$height)
+    }
+    mem_row <- ggdraw() + draw_grob(grid::rasterGrob(img, interpolate = TRUE))
+    mem_in  <- FIG_W * wh[2] / wh[1]              # keep the PNG's aspect ratio
+  }
+}
+
 # ── assemble: 3 titled rows ──────────────────────────────────────────────────
 LB <- 18  # panel-letter size (Nature/Cell style)
 # NO_SECTION_TITLES=1 -> journal version (letters + caption only, no in-figure section text)
@@ -196,8 +239,17 @@ row3 <- titled(
             label_fontface = "bold", label_size = LB),
   "BLASTN vs BLASTN: exact, similar, and +Prokka")
 
-fig <- plot_grid(row1, row2, row3, ncol = 1, rel_heights = c(1, 0.92, 1))
+rows <- list(row1, row2, row3)
+rel  <- BASE_RH
+if (!is.null(mem_row)) {
+  # rel_heights are a shared scale: FIG_H inches span sum(BASE_RH), so the
+  # memory row's share is its own height measured in those same units.
+  rows <- c(rows, list(mem_row))
+  rel  <- c(rel, mem_in * sum(BASE_RH) / FIG_H)
+}
+fig <- plot_grid(plotlist = rows, ncol = 1, rel_heights = rel)
 OUT <- if (length(args) >= 3) args[3] else
   if (SHOW_TITLES) "figure_2_combined.png" else "figure_2_combined_journal.png"
-ggsave(OUT, fig, width = 16, height = 14, dpi = 200, bg = "white")
-cat("wrote", OUT, "\n")
+ggsave(OUT, fig, width = FIG_W, height = FIG_H + mem_in, dpi = 200, bg = "white")
+cat("wrote", OUT, " (", FIG_W, "x", FIG_H + mem_in, "in",
+    if (is.null(mem_row)) ", rows a-h" else ", rows a-k", ")\n", sep = "")

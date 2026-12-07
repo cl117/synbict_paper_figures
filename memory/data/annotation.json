@@ -1,0 +1,585 @@
+{
+  "library": "/tmp/claude-1000/s/139621459335/scratchpad/bench/real/real_4889.xml",
+  "bi": {
+    "seconds": 2.3591964040006133,
+    "peak_mb": 87.984375
+  },
+  "runs": [
+    {
+      "seconds": 30.31628837899916,
+      "peak_mb": 1162.92578125,
+      "version": "SYNBICT 1",
+      "tool": "FlashText",
+      "mode": "exact",
+      "target": "0x01"
+    },
+    {
+      "seconds": 1.69062743899849,
+      "peak_mb": 87.1875,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "exact",
+      "target": "0x01"
+    },
+    {
+      "seconds": 2.0435686050004733,
+      "peak_mb": 90.15625,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "similar",
+      "target": "0x01"
+    },
+    {
+      "seconds": 1.5075553610004135,
+      "peak_mb": 87.26953125,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "exact",
+      "target": "0x01"
+    },
+    {
+      "seconds": 1.9975172080012271,
+      "peak_mb": 90.45703125,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "similar",
+      "target": "0x01"
+    },
+    {
+      "seconds": 1.542667789000916,
+      "peak_mb": 86.421875,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "exact",
+      "target": "0x01"
+    },
+    {
+      "seconds": 2.0941811989996495,
+      "peak_mb": 89.85546875,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "similar",
+      "target": "0x01"
+    },
+    {
+      "seconds": 1.706981547000396,
+      "peak_mb": 78.91015625,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "exact",
+      "target": "0x01"
+    },
+    {
+      "seconds": 1.6409418610001012,
+      "peak_mb": 78.09375,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "similar",
+      "target": "0x01"
+    },
+    {
+      "seconds": 30.17838900300012,
+      "peak_mb": 1162.2421875,
+      "version": "SYNBICT 1",
+      "tool": "FlashText",
+      "mode": "exact",
+      "target": "0x04"
+    },
+    {
+      "seconds": 1.4931169569990743,
+      "peak_mb": 86.30078125,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "exact",
+      "target": "0x04"
+    },
+    {
+      "seconds": 1.8006999410008575,
+      "peak_mb": 89.6796875,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "similar",
+      "target": "0x04"
+    },
+    {
+      "seconds": 1.3580007500004285,
+      "peak_mb": 86.05078125,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "exact",
+      "target": "0x04"
+    },
+    {
+      "seconds": 1.6300459700014471,
+      "peak_mb": 88.58984375,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "similar",
+      "target": "0x04"
+    },
+    {
+      "seconds": 1.391537152001547,
+      "peak_mb": 85.25,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "exact",
+      "target": "0x04"
+    },
+    {
+      "seconds": 1.9228204150003876,
+      "peak_mb": 88.5859375,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "similar",
+      "target": "0x04"
+    },
+    {
+      "seconds": 1.6489364709996153,
+      "peak_mb": 78.671875,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "exact",
+      "target": "0x04"
+    },
+    {
+      "seconds": 1.6625859800005856,
+      "peak_mb": 77.87109375,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "similar",
+      "target": "0x04"
+    },
+    {
+      "seconds": 30.520265564999136,
+      "peak_mb": 1162.91796875,
+      "version": "SYNBICT 1",
+      "tool": "FlashText",
+      "mode": "exact",
+      "target": "0x06"
+    },
+    {
+      "seconds": 2.5610099410005205,
+      "peak_mb": 87.484375,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "exact",
+      "target": "0x06"
+    },
+    {
+      "seconds": 2.0973233499989874,
+      "peak_mb": 90.484375,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "similar",
+      "target": "0x06"
+    },
+    {
+      "seconds": 1.5315875060005055,
+      "peak_mb": 87.73046875,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "exact",
+      "target": "0x06"
+    },
+    {
+      "seconds": 1.9657088540006953,
+      "peak_mb": 90.79296875,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "similar",
+      "target": "0x06"
+    },
+    {
+      "seconds": 1.6012418460013578,
+      "peak_mb": 86.9453125,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "exact",
+      "target": "0x06"
+    },
+    {
+      "seconds": 2.175677862000157,
+      "peak_mb": 90.2578125,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "similar",
+      "target": "0x06"
+    },
+    {
+      "seconds": 1.6593567370000528,
+      "peak_mb": 78.828125,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "exact",
+      "target": "0x06"
+    },
+    {
+      "seconds": 1.6242173369992088,
+      "peak_mb": 77.95703125,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "similar",
+      "target": "0x06"
+    },
+    {
+      "seconds": 31.705212503999064,
+      "peak_mb": 1160.421875,
+      "version": "SYNBICT 1",
+      "tool": "FlashText",
+      "mode": "exact",
+      "target": "0x07"
+    },
+    {
+      "seconds": 1.3118984579996322,
+      "peak_mb": 83.81640625,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "exact",
+      "target": "0x07"
+    },
+    {
+      "seconds": 1.448774771999524,
+      "peak_mb": 86.65234375,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "similar",
+      "target": "0x07"
+    },
+    {
+      "seconds": 1.140367365000202,
+      "peak_mb": 83.765625,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "exact",
+      "target": "0x07"
+    },
+    {
+      "seconds": 1.3445260820008116,
+      "peak_mb": 86.25,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "similar",
+      "target": "0x07"
+    },
+    {
+      "seconds": 1.1922350990007544,
+      "peak_mb": 82.76171875,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "exact",
+      "target": "0x07"
+    },
+    {
+      "seconds": 1.4315817059996334,
+      "peak_mb": 86.03515625,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "similar",
+      "target": "0x07"
+    },
+    {
+      "seconds": 4.565559844000745,
+      "peak_mb": 78.3515625,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "exact",
+      "target": "0x07"
+    },
+    {
+      "seconds": 5.1444973750003555,
+      "peak_mb": 77.5859375,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "similar",
+      "target": "0x07"
+    },
+    {
+      "seconds": 30.7343547140008,
+      "peak_mb": 1161.25,
+      "version": "SYNBICT 1",
+      "tool": "FlashText",
+      "mode": "exact",
+      "target": "0x08"
+    },
+    {
+      "seconds": 1.354391820001183,
+      "peak_mb": 84.8984375,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "exact",
+      "target": "0x08"
+    },
+    {
+      "seconds": 1.7284493050010497,
+      "peak_mb": 88.36328125,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "similar",
+      "target": "0x08"
+    },
+    {
+      "seconds": 1.2679356560001906,
+      "peak_mb": 85.16796875,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "exact",
+      "target": "0x08"
+    },
+    {
+      "seconds": 1.6357285550002416,
+      "peak_mb": 88.12109375,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "similar",
+      "target": "0x08"
+    },
+    {
+      "seconds": 1.3381012949994329,
+      "peak_mb": 84.11328125,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "exact",
+      "target": "0x08"
+    },
+    {
+      "seconds": 1.7002584250003565,
+      "peak_mb": 88.21875,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "similar",
+      "target": "0x08"
+    },
+    {
+      "seconds": 1.7521098309989611,
+      "peak_mb": 78.38671875,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "exact",
+      "target": "0x08"
+    },
+    {
+      "seconds": 1.6766381209999963,
+      "peak_mb": 77.6796875,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "similar",
+      "target": "0x08"
+    },
+    {
+      "seconds": 30.617887729998984,
+      "peak_mb": 1161.1484375,
+      "version": "SYNBICT 1",
+      "tool": "FlashText",
+      "mode": "exact",
+      "target": "0x0B"
+    },
+    {
+      "seconds": 1.3763914649989601,
+      "peak_mb": 84.875,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "exact",
+      "target": "0x0B"
+    },
+    {
+      "seconds": 1.7682097219985735,
+      "peak_mb": 88.64453125,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "similar",
+      "target": "0x0B"
+    },
+    {
+      "seconds": 1.235740005999105,
+      "peak_mb": 85.046875,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "exact",
+      "target": "0x0B"
+    },
+    {
+      "seconds": 1.6169290479992924,
+      "peak_mb": 88.3125,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "similar",
+      "target": "0x0B"
+    },
+    {
+      "seconds": 1.3271692570015148,
+      "peak_mb": 84.0390625,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "exact",
+      "target": "0x0B"
+    },
+    {
+      "seconds": 1.7152936319998844,
+      "peak_mb": 88.109375,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "similar",
+      "target": "0x0B"
+    },
+    {
+      "seconds": 1.5841150840005866,
+      "peak_mb": 78.171875,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "exact",
+      "target": "0x0B"
+    },
+    {
+      "seconds": 1.7230069399993226,
+      "peak_mb": 77.62109375,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "similar",
+      "target": "0x0B"
+    },
+    {
+      "seconds": 30.47429519800062,
+      "peak_mb": 1160.46484375,
+      "version": "SYNBICT 1",
+      "tool": "FlashText",
+      "mode": "exact",
+      "target": "0x0E"
+    },
+    {
+      "seconds": 1.1343517810000776,
+      "peak_mb": 83.21484375,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "exact",
+      "target": "0x0E"
+    },
+    {
+      "seconds": 1.3455206460002955,
+      "peak_mb": 84.796875,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "similar",
+      "target": "0x0E"
+    },
+    {
+      "seconds": 1.1056419770011416,
+      "peak_mb": 83.53125,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "exact",
+      "target": "0x0E"
+    },
+    {
+      "seconds": 1.2270486620000156,
+      "peak_mb": 84.58984375,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "similar",
+      "target": "0x0E"
+    },
+    {
+      "seconds": 1.1792642770014936,
+      "peak_mb": 82.4140625,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "exact",
+      "target": "0x0E"
+    },
+    {
+      "seconds": 1.27077711200036,
+      "peak_mb": 84.8671875,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "similar",
+      "target": "0x0E"
+    },
+    {
+      "seconds": 1.6685703439998179,
+      "peak_mb": 77.82421875,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "exact",
+      "target": "0x0E"
+    },
+    {
+      "seconds": 1.629955926000548,
+      "peak_mb": 77.734375,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "similar",
+      "target": "0x0E"
+    },
+    {
+      "seconds": 30.81429692399979,
+      "peak_mb": 1162.18359375,
+      "version": "SYNBICT 1",
+      "tool": "FlashText",
+      "mode": "exact",
+      "target": "0x19"
+    },
+    {
+      "seconds": 1.4560053780005546,
+      "peak_mb": 85.96484375,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "exact",
+      "target": "0x19"
+    },
+    {
+      "seconds": 1.796233752000262,
+      "peak_mb": 89.44921875,
+      "version": "SYNBICT 2",
+      "tool": "Minimap2",
+      "mode": "similar",
+      "target": "0x19"
+    },
+    {
+      "seconds": 1.4016384449987527,
+      "peak_mb": 86.2109375,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "exact",
+      "target": "0x19"
+    },
+    {
+      "seconds": 1.7640479450001294,
+      "peak_mb": 88.9140625,
+      "version": "SYNBICT 2",
+      "tool": "BWA",
+      "mode": "similar",
+      "target": "0x19"
+    },
+    {
+      "seconds": 1.359898153001268,
+      "peak_mb": 85.3046875,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "exact",
+      "target": "0x19"
+    },
+    {
+      "seconds": 1.8447006780006632,
+      "peak_mb": 88.4765625,
+      "version": "SYNBICT 2",
+      "tool": "BLASTN",
+      "mode": "similar",
+      "target": "0x19"
+    },
+    {
+      "seconds": 1.7386522440010594,
+      "peak_mb": 78.30078125,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "exact",
+      "target": "0x19"
+    },
+    {
+      "seconds": 1.67374034400018,
+      "peak_mb": 77.69921875,
+      "version": "SYNBICT 2",
+      "tool": "Prokka",
+      "mode": "similar",
+      "target": "0x19"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+10 files, 31.0 MB XML
+load_sbol             24.6 s     581.1 MB
+WARNING:synbict:https://synbiohub.programmingbiology.org/public/Cello_Parts/YFP_reporter/1 not loaded since its DNA sequence was not found
+FeatureLibrary        19.2 s     586.9 MB
+FeatureAnnotater       3.1 s    1438.5 MB
+
+TOTAL                 46.8 s    1438.5 MB
+CD=7616  Sequence=7314  features=4889  bases=2386783

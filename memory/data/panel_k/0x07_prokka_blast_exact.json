@@ -1,0 +1,40 @@
+{
+  "config": "prokka_blast_exact",
+  "target": "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x07.fasta",
+  "libdir": "/home/sophi/git_repo/SYNBICT/example/jet_libs",
+  "global_peak_mb": 427.45703125,
+  "peak_phase": "align_prokka",
+  "phases": [
+    {
+      "phase": "load_target",
+      "seconds": 0.4482118510022701,
+      "peak_mb": 77.8984375,
+      "tool_mb": 0.0
+    },
+    {
+      "phase": "open_store",
+      "seconds": 0.002522935003071325,
+      "peak_mb": 78.91015625,
+      "tool_mb": 0.0
+    },
+    {
+      "phase": "align",
+      "seconds": 0.12664528399909614,
+      "peak_mb": 148.703125,
+      "tool_mb": 69.7578125
+    },
+    {
+      "phase": "align_prokka",
+      "seconds": 0.8539667389995884,
+      "peak_mb": 427.45703125,
+      "tool_mb": 348.36328125
+    },
+    {
+      "phase": "annotate",
+      "seconds": 0.18811141900005168,
+      "peak_mb": 81.02734375,
+      "tool_mb": 0.0
+    }
+  ],
+  "matches": 27
+}

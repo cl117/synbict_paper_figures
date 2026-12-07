@@ -1,0 +1,34 @@
+{
+  "config": "flashtext",
+  "target": "/home/sophi/git_repo/SYNBICT_experiment_and_analysis/addgene100006.xml",
+  "libdir": "/home/sophi/git_repo/SYNBICT/example/jet_libs",
+  "global_peak_mb": 1503.75390625,
+  "peak_phase": "annotate",
+  "phases": [
+    {
+      "phase": "load_target",
+      "seconds": 0.00874004899742431,
+      "peak_mb": 65.70703125,
+      "tool_mb": 0.0
+    },
+    {
+      "phase": "load_library",
+      "seconds": 47.209911656998884,
+      "peak_mb": 652.19140625,
+      "tool_mb": 0.0
+    },
+    {
+      "phase": "build_trie",
+      "seconds": 3.2472618139981932,
+      "peak_mb": 1503.625,
+      "tool_mb": 0.0
+    },
+    {
+      "phase": "annotate",
+      "seconds": 0.03690536000067368,
+      "peak_mb": 1503.75390625,
+      "tool_mb": 0.0
+    }
+  ],
+  "features": 4889
+}
