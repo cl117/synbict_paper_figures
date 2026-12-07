@@ -1,0 +1,10 @@
+test_part_store*
+combined_all_tools_results_*.json
+all_tools_results_*.csv
+addgene_blast_prokka_all_*.csv
+figure_2_combined*.png
+aligned*
+PROKKA_SYNBICT/
+database_protein.fasta
+__pycache__/
+data/**/*.xml
