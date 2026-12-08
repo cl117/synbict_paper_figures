@@ -1,10 +1,13 @@
 #!/usr/bin/env Rscript
 # Combined Figure 2: the original 2x3 boxplots PLUS a per-plasmid dominance row
 # PLUS the loading/memory row.
-# Row 1  tool comparison (BLASTN fast & accurate)          a b c
-# Row 2  BLASTN vs BLASTN (exact / similar / +Prokka)      d e f
-# Row 3  bar charts: dominance, ceiling, annotation memory g h i
-# Row 4  library loading: time and memory                  j k
+# Two figures come out of one run over one set of inputs.
+#   main  rows a-c tool comparison, d-f BLASTN vs BLASTN, g-i bar charts
+#   SI    a b       library loading: time and peak memory against library size
+# They were one 11-panel figure until the arithmetic was done: the canvas was
+# 16 in wide, so at a journal's ~7 in column every 12 pt axis label printed at
+# about 5 pt. Splitting the loading row off and narrowing the canvas puts the
+# type back above 8 pt at print size.
 # Boxplot logic copied from plot_figure_2_synbict_sample.R; dominance from
 # plot_dominance.R. BLASTN data read from addgene_summary_seed11.csv (word_size 11).
 # The original plot_figure_2_synbict_sample.R is left unchanged.
@@ -71,7 +74,7 @@ blast_row_data$method_label <- factor(blast_row_data$method_label,
 # Every font size in the figure lives here, so the whole thing scales together.
 # Points, except GEOM_LAB, which is ggplot's geom_text unit (~ points / 2.845).
 FS_BASE  <- 13     # theme_classic base: axis titles and anything left unset
-FS_TITLE <- 15     # panel titles
+FS_TITLE <- 14     # panel titles
 FS_AXIS  <- 12     # axis tick labels
 FS_LEG   <- 12.5   # legends outside a panel
 FS_LEGIN <- 10     # legends inset inside a panel, where room is tight
@@ -175,9 +178,10 @@ pA <- ggplot(wtl_df, aes(comparison, pct, fill = outcome)) +
             inherit.aes = FALSE, show.legend = FALSE) +
   scale_fill_manual(values = pal, limits = c("more","equal"), labels = c("BLASTN more","equal"), name = NULL) +
   scale_colour_manual(values = c(more="white", equal="grey35", fewer="white")) +
-  scale_x_discrete(labels = function(x) sub(" vs ", "\nvs ", x)) +
+  scale_x_discrete(labels = function(x)
+    sub("^BLASTN ", "", sub(" vs ", "\nvs ", x))) +
   scale_y_continuous(expand = expansion(mult = c(0,0.01)), limits = c(0,100)) +
-  labs(title = "Per-plasmid: does BLASTN annotate more?",
+  labs(title = "Does BLASTN annotate more?",
        x = NULL, y = "% of plasmids") +
   theme_classic(base_size = FS_BASE) +
   theme(plot.title = element_text(face="bold", size=FS_TITLE),
@@ -194,21 +198,27 @@ pB <- ggplot(ceil, aes(tool, mx, fill = factor(is_b))) +
   geom_text(aes(label = mx), vjust = -0.4, fontface = "bold", size = GEOM_LAB + 0.2) +
   scale_fill_manual(values = c("0"=BAR_BASE,"1"=BAR_HI), guide = "none") +
   scale_y_continuous(expand = expansion(mult = c(0,0.15))) +
-  labs(title = "Ceiling (best plasmid)",
+  labs(title = "Annotation ceiling",
        subtitle = if (SHOW_TEXT) "similarity mode (FlashText: exact only)" else NULL,
        x = NULL, y = "max # annotations") +
   theme_classic(base_size = FS_BASE) +
   theme(plot.title = element_text(face="bold", size=FS_TITLE),
         plot.subtitle = element_text(size=FS_SUB, colour="grey35"),
-        axis.text.x = element_text(size = FS_AXIS))
+        axis.text.x = element_text(angle = 20, hjust = 1, size = FS_AXIS))
 
 # ── output size ──────────────────────────────────────────────────────────────
-FIG_W   <- 16                     # inches
-FIG_H   <- 11.0                   # inches taken by rows 1-3
+# Canvas sizes are chosen from the font sizes above and the width each figure
+# gets in print: type scales with the canvas, so a point size is only legible
+# if (size x print_width / FIG_W) stays at 8 pt or more. The main figure is
+# sized for a ~7 in two-column journal figure, the loading figure for a ~6 in
+# single-column supplement page.
+FIG_W   <- 11.5                   # inches; 12 pt axis text -> 7.3 pt at 7 in
+FIG_H   <- 7.9                    # inches taken by rows 1-3
 # Rows 1-3; row 1 also carries the match-type legend strip (0.09), so 0.87
 # leaves its panels the same height as row 2's.
 BASE_RH <- c(0.87, 0.72, 0.86)
-MEM_H   <- 5.6                    # row 4: only two panels, so they run large
+LOAD_W  <- 9                      # inches; 12 pt axis text -> 8.0 pt at 6 in
+LOAD_H  <- 5.0
 
 # ── row 4 data: library loading and annotation memory (panels i j k) ─────────
 # Drawn here from memory/data/*.json, not composited from a rendered PNG, so
@@ -268,6 +278,15 @@ if (DRAW_MEMORY) {
   mem_load$series <- factor(mem_load$series, levels = c("real", "replicated"))
   mem_load$key    <- paste(mem_load$stage, mem_load$series, sep = ".")
   real_max <- max(mem_load$parts[mem_load$series == "real"])
+  # The two numbers the loading caption quotes: what one process pays for the
+  # real benchmark library under each version.
+  at_real <- function(st) {
+    r <- mem_load[mem_load$series == "real" & mem_load$stage == st &
+                  mem_load$parts == real_max, ]
+    r[1, ]
+  }
+  v1_at_real <- at_real("v1")
+  v2_at_real <- at_real("v2_open")
 
   # One tick per decade, labelled 10^n, as the matplotlib version had.
   log_lab <- function(x) parse(text = paste0("10^", log10(x)))
@@ -302,14 +321,22 @@ if (DRAW_MEMORY) {
                                               linetype = "dashed"))
   }
 
+  # Both legends sit under the two panels rather than inside them. On this
+  # figure's canvas a one-line entry such as "SYNBICT 1: load library + build
+  # trie (every process)" is wider than a panel, and the flat open-store line
+  # leaves no room at the bottom of either panel anyway.
   pI <- plot_loading("seconds", "Time (s)", "Library Loading Time") +
-    theme(legend.position = "inside", legend.position.inside = c(0, 1),
-          legend.justification = c(0, 1), legend.text = element_text(size = FS_LEG),
-          legend.key.width = unit(2.2, "lines"),
-          legend.background = element_blank(), legend.key = element_blank())
+    theme(legend.position = "none")
+  pJ <- plot_loading("peak_mb", "Peak memory (MB)", "Library Loading Memory") +
+    theme(legend.position = "none")
 
-  # Panel j would only repeat panel i's stage legend, so it carries the series
-  # legend instead; neither then sits on top of the flat open-store line.
+  leg_stage <- get_legend(
+    plot_loading("seconds", "Time (s)", "") +
+      theme(legend.position = "bottom", legend.direction = "vertical",
+            legend.text = element_text(size = FS_LEG),
+            legend.key.width = unit(2.2, "lines"),
+            legend.background = element_blank(), legend.key = element_blank()))
+
   leg_series <- get_legend(
     ggplot(data.frame(x = 1:2, y = 1:2,
                       s = factor(c(sprintf("real jet parts (to %s)",
@@ -322,14 +349,10 @@ if (DRAW_MEMORY) {
       geom_point(size = 3.0, colour = "#333333") +
       scale_shape_manual(values = c(16, 1), name = "Library series") +
       theme_classic(base_size = FS_BASE) +
-      theme(legend.text = element_text(size = FS_LEG),
+      theme(legend.position = "bottom", legend.direction = "vertical",
+            legend.text = element_text(size = FS_LEG),
             legend.title = element_text(size = FS_LEG),
-            legend.key = element_blank()))
-
-  pJ <- ggdraw(plot_loading("peak_mb", "Peak memory (MB)",
-                            "Library Loading Memory") +
-                 theme(legend.position = "none")) +
-    draw_grob(leg_series, x = 0.12, y = 0.52, width = 0.45, height = 0.40)
+            legend.background = element_blank(), legend.key = element_blank()))
 
   # Panel k. Peak RSS is parent + exec'd children (mem_profile_peak.py), not
   # /usr/bin/time's largest single process: %M reported the Python process in
@@ -370,10 +393,11 @@ if (DRAW_MEMORY) {
     scale_y_continuous(expand = expansion(mult = c(0, 0.18)),
                        labels = function(x) format(x, big.mark = ",",
                                                    scientific = FALSE, trim = TRUE)) +
-    labs(title = "Annotation Peak Memory", x = NULL, y = "Peak memory (MB)") +
+    labs(title = "Annotation peak memory", x = NULL, y = "Peak memory (MB)") +
     theme_classic(base_size = FS_BASE) +
     theme(plot.title = element_text(face = "bold", size = FS_TITLE),
-          axis.text = element_text(size = FS_AXIS),
+          axis.text.y = element_text(size = FS_AXIS),
+          axis.text.x = element_text(angle = 20, hjust = 1, size = FS_AXIS),
           legend.position = "inside", legend.position.inside = c(1, 1),
           legend.justification = c(1, 1), legend.text = element_text(size = FS_LEGIN + 1),
           legend.background = element_blank(), legend.key = element_blank(),
@@ -383,6 +407,8 @@ if (DRAW_MEMORY) {
 
 # ── assemble: 3 titled rows ──────────────────────────────────────────────────
 LB <- 18  # panel-letter size (Nature/Cell style)
+pad <- function(...) lapply(list(...), function(p)
+  p + theme(plot.margin = margin(5.5, 5.5, 5.5, 18, "pt")))
 SHOW_TITLES <- SHOW_TEXT
 titled <- function(p, txt) {
   if (!SHOW_TITLES) return(p)
@@ -404,13 +430,13 @@ leg <- get_legend(
   plot_metric(raw_combined, "num_annotations", "# Annotations", "Annotations",
               show_legend = TRUE))
 row1 <- titled(
-  plot_grid(plot_grid(p1, p2, p3, nrow = 1, labels = c("a", "b", "c"),
+  plot_grid(plot_grid(plotlist = pad(p1, p2, p3), nrow = 1, labels = c("a", "b", "c"),
                       align = "h", axis = "tb",
                       label_fontface = "bold", label_size = LB),
             leg, ncol = 1, rel_heights = c(1, 0.09)),
   "Tool comparison: BLASTN is the most accurate, with competitive speed")
 row2 <- titled(
-  plot_grid(p4, p5, p6, nrow = 1, labels = c("d", "e", "f"),
+  plot_grid(plotlist = pad(p4, p5, p6), nrow = 1, labels = c("d", "e", "f"),
             align = "h", axis = "tb",
             label_fontface = "bold", label_size = LB),
   "BLASTN vs BLASTN: exact, similar, and +Prokka")
@@ -421,7 +447,7 @@ row2 <- titled(
 row3 <- if (DRAW_MEMORY) {
   titled(
     noted(
-      plot_grid(pA, pB, pK, nrow = 1, rel_widths = c(1.3, 1, 1),
+      plot_grid(plotlist = pad(pA, pB, pK), nrow = 1, rel_widths = c(1.3, 1, 1),
                 labels = c("g", "h", "i"), align = "h", axis = "tb",
                 label_fontface = "bold", label_size = LB),
       sprintf(paste("g  n = %s plasmids. The balance of each column is the",
@@ -436,7 +462,7 @@ row3 <- if (DRAW_MEMORY) {
 } else {
   titled(
     noted(
-      plot_grid(pA, pB, nrow = 1, rel_widths = c(1.3, 1), labels = c("g", "h"),
+      plot_grid(plotlist = pad(pA, pB), nrow = 1, rel_widths = c(1.3, 1), labels = c("g", "h"),
                 align = "h", axis = "tb",
                 label_fontface = "bold", label_size = LB),
       sprintf(paste("g  n = %s plasmids. The balance of each column is the",
@@ -445,15 +471,28 @@ row3 <- if (DRAW_MEMORY) {
     "Per-plasmid dominance: what the boxplots' equal medians hide")
 }
 
-rows <- list(row1, row2, row3)
-rel  <- BASE_RH
-mem_in <- 0
+fig <- plot_grid(plotlist = list(row1, row2, row3), ncol = 1,
+                 rel_heights = BASE_RH)
+OUT <- if (length(args) >= 3) args[3] else
+  if (SHOW_TEXT) "figure_2_combined_annotated.png" else "figure_2_combined.png"
+ggsave(OUT, fig, width = FIG_W, height = FIG_H, dpi = 200, bg = "white")
+cat("wrote ", OUT, " (", FIG_W, " x ", FIG_H, " in, panels a-",
+    if (DRAW_MEMORY) "i" else "h", ")\n", sep = "")
+
+# ── the loading figure, for the supplement ───────────────────────────────────
+# Its own figure rather than two more panels on the main one: it answers a
+# different question (what a library costs to load, against library size) and
+# at print size the main figure cannot afford the width.
+LOAD_OUT <- Sys.getenv("LOAD_OUT", sub("\\.(png|pdf|svg)$", "_loading.\\1", OUT))
 if (DRAW_MEMORY) {
-  row4 <- titled(
+  load_fig <- titled(
     noted(
-      plot_grid(pI, pJ, nrow = 1, labels = c("j", "k"),
-                label_fontface = "bold", label_size = LB),
-      sprintf(paste("j, k  Filled markers: subsets of the jet libraries",
+      plot_grid(
+        plot_grid(plotlist = pad(pI, pJ), nrow = 1, labels = c("a", "b"),
+                  label_fontface = "bold", label_size = LB),
+        plot_grid(leg_stage, leg_series, nrow = 1, rel_widths = c(1.5, 1)),
+        ncol = 1, rel_heights = c(1, 0.24)),
+      sprintf(paste("a, b  Filled markers: subsets of the jet libraries",
                     "(real parts, to %s). Open markers: the 133 CIDAR parts",
                     "replicated to %s, which carry the trend past the real",
                     "library. Dotted rule marks the real library's size."),
@@ -461,24 +500,18 @@ if (DRAW_MEMORY) {
               format(max(mem_load$parts), big.mark = ","))),
     paste("Library loading: SYNBICT 1 rebuilds the library in every process;",
           "SYNBICT 2 builds it once and opens it from disk"))
-  # rel_heights are a shared scale: FIG_H inches span sum(BASE_RH), so row 4's
-  # share is its own height measured in those same units.
-  rows   <- c(rows, list(row4))
-  mem_in <- MEM_H
-  rel    <- c(rel, MEM_H * sum(BASE_RH) / FIG_H)
+  ggsave(LOAD_OUT, load_fig, width = LOAD_W, height = LOAD_H, dpi = 200,
+         bg = "white")
+  cat("wrote ", LOAD_OUT, " (", LOAD_W, " x ", LOAD_H, " in, panels a-b)\n",
+      sep = "")
 }
-fig <- plot_grid(plotlist = rows, ncol = 1, rel_heights = rel)
-OUT <- if (length(args) >= 3) args[3] else
-  if (SHOW_TEXT) "figure_2_combined_annotated.png" else "figure_2_combined.png"
-ggsave(OUT, fig, width = FIG_W, height = FIG_H + mem_in, dpi = 200, bg = "white")
-cat("wrote ", OUT, " (", FIG_W, " x ", FIG_H + mem_in, " in, rows a-",
-    if (DRAW_MEMORY) "k" else "h", ")\n", sep = "")
 
 # -- caption.tex --------------------------------------------------------------
 # The grey prose that FIG_TEXT=none keeps out of the figure. Written from the
 # same objects the panels are drawn from, so the numbers in the caption cannot
 # drift from the numbers in the plot; \input{} it inside the figure environment.
 CAPTION_OUT <- Sys.getenv("CAPTION_OUT", "caption.tex")
+LOAD_CAPTION_OUT <- Sys.getenv("LOAD_CAPTION_OUT", "caption_loading.tex")
 n_plasmids  <- format(max(wtl_df$n), big.mark = ",")
 tex <- c(
   "% Generated by plot_figure_2_combined.R -- do not edit by hand.",
@@ -486,7 +519,7 @@ tex <- c(
   "%   \\begin{figure*}[t]",
   "%     \\centering",
   sprintf("%%     \\includegraphics[width=\\textwidth]{%s}", basename(OUT)),
-  "%     \\input{caption.tex}",
+  sprintf("%%     \\input{%s}", basename(CAPTION_OUT)),
   "%   \\end{figure*}",
   "\\caption{%",
   "  \\textbf{Annotation quality, speed and memory for SYNBICT and three",
@@ -518,17 +551,7 @@ if (DRAW_MEMORY) {
                   "Prokka runs, not to a single aligner call."),
             n_targets, "0.02 \\%",
             100 * (max(kd$peak[kd$tool == "Minimap2"]) /
-                   mean(kd$peak[kd$tool == "Minimap2"]) - 1)),
-    sprintf(paste("  \\textbf{(j, k)} Library loading cost against library size, both",
-                  "axes logarithmic. SYNBICT 1 rebuilds the library in every process,",
-                  "while SYNBICT 2 builds a part store once (\\texttt{-bi}, dashed) and",
-                  "then opens it per process (solid), which is flat in both time and",
-                  "memory. Filled markers are subsets of the real jet libraries, to %s",
-                  "parts; open markers are the 133 CIDAR parts replicated to %s, which",
-                  "carry the trend past the real library. The dotted rule marks the",
-                  "real library's size."),
-            format(real_max, big.mark = ","),
-            format(max(mem_load$parts), big.mark = ",")))
+                   mean(kd$peak[kd$tool == "Minimap2"]) - 1)))
 }
 tex <- c(tex,
   paste("  Boxes span the interquartile range with the median marked; whiskers reach",
@@ -539,3 +562,38 @@ tex <- c(tex,
   "\\label{fig:synbict-benchmark}")
 writeLines(tex, CAPTION_OUT)
 cat("wrote ", CAPTION_OUT, "\n", sep = "")
+
+if (DRAW_MEMORY) {
+  writeLines(c(
+    "% Generated by plot_figure_2_combined.R -- do not edit by hand.",
+    "% Usage:",
+    "%   \\begin{figure}[H]",
+    "%     \\centering",
+    sprintf("%%     \\includegraphics[width=\\linewidth]{%s}", basename(LOAD_OUT)),
+    sprintf("%%     \\input{%s}", basename(LOAD_CAPTION_OUT)),
+    "%   \\end{figure}",
+    "\\caption{%",
+    "  \\textbf{What a part library costs to load, against library size.}",
+    sprintf(paste("  \\textbf{(a)} Wall-clock time and \\textbf{(b)} peak memory,",
+                  "both axes logarithmic. SYNBICT 1 loads the library into pySBOL2",
+                  "objects and builds a FlashText trie, and pays that cost in every",
+                  "process. SYNBICT 2 builds a part store once per library",
+                  "(\\texttt{-bi}, dashed) and thereafter opens it per process",
+                  "(solid), which is flat in both time and memory across three",
+                  "orders of magnitude of library size. At the %s-part benchmark",
+                  "library the per-process cost is %.1f s and %s MB for SYNBICT 1",
+                  "against %.1f ms and %.1f MB for SYNBICT 2."),
+            format(real_max, big.mark = ","),
+            v1_at_real$seconds, format(round(v1_at_real$peak_mb), big.mark = ","),
+            1000 * v2_at_real$seconds, v2_at_real$peak_mb),
+    sprintf(paste("  Filled markers are subsets of the real jet libraries, to %s",
+                  "parts; open markers are the 133 CIDAR parts replicated to %s,",
+                  "which carry the trend past the real library. The dotted rule",
+                  "marks the real library's size. Peak memory is measured over the",
+                  "whole process tree."),
+            format(real_max, big.mark = ","),
+            format(max(mem_load$parts), big.mark = ",")),
+    "}",
+    "\\label{fig:synbict-loading}"), LOAD_CAPTION_OUT)
+  cat("wrote ", LOAD_CAPTION_OUT, "\n", sep = "")
+}

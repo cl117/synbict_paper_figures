@@ -89,6 +89,22 @@ MEM_DIR=other/data FROM_STEP=4 ./run_all_tools_k.sh 11   # a different set of me
 `MEM_REAL`, `MEM_SYNTH` and `MEM_PANELK` override the three paths
 individually.
 
+### Two figures, one run
+
+One `Rscript` call over one set of inputs writes two figures:
+
+| | panels | size | for |
+|---|---|---|---|
+| `figure_2_combined_k<N>.png` | a-i: boxplots, BLASTN vs BLASTN, bar charts | 11.5 x 7.9 in | a two-column journal figure |
+| `figure_2_combined_k<N>_loading.png` | a-b: library loading time and memory | 9 x 5 in | a single-column supplement page |
+
+They were one 11-panel figure until the arithmetic was done. The canvas was
+16 in wide, so at a ~7 in journal column a 12 pt axis label printed at about
+5 pt. Type scales with the canvas, so a size is only legible if
+`size x print_width / FIG_W` stays at 8 pt or more; splitting the loading row
+off and narrowing the canvas puts it back. `LOAD_OUT` overrides the second
+figure's path.
+
 ### Where the words go
 
 By default the figure carries no grey prose: no section lines above the rows,
@@ -105,8 +121,9 @@ plot. `\input{}` it inside the figure environment:
 \end{figure*}
 ```
 
-`FIG_TEXT=all` puts the prose back in the figure, for slides or for reading the
-figure on its own; `CAPTION_OUT=path.tex` writes the caption somewhere else.
+Each figure gets its own caption file: `caption.tex` and `caption_loading.tex`.
+`FIG_TEXT=all` puts the prose back in the figures, for slides or for reading them
+on their own; `CAPTION_OUT` and `LOAD_CAPTION_OUT` redirect the two files.
 
 ## Notes
 
