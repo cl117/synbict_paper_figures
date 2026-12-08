@@ -9,7 +9,7 @@
 # Step 2: all_tools_json_to_csv.py               -> OUT_CSV
 # Step 3: run_blast_prokka_1166.py               -> BLAST_PROKKA_CSV (BLASTN similar + Prokka all, 1,166 plasmids;
 #         resumes from an existing CSV, so re-runs only do the missing plasmids)
-# Step 4: plot_figure_2_combined.R               -> figure_2_combined_k<SEED_SIZE>.png
+# Step 4: plot_figure_2_combined.R               -> figure_2_combined_k<SEED_SIZE>.png + caption.tex
 #         uses synbict_summary.csv (SYNBICT output), OUT_CSV, BLAST_PROKKA_CSV,
 #         and memory/data/*.json, from which it draws row 4 (panels i j k).
 #         Set DRAW_MEMORY=0 for the a-h figure as it was before.
@@ -18,8 +18,10 @@
 #
 # Environment overrides: PYTHON (default python3), RSCRIPT (default Rscript; e.g.
 # ~/miniconda3/envs/synbict_r/bin/Rscript), SYNBICT_CSV (default synbict_summary.csv),
-# BLAST_PROKKA_CSV (default addgene_blast_prokka_all_1166_v2.csv) and DRAW_MEMORY
-# (default 1). Steps 3 and 4 need the
+# BLAST_PROKKA_CSV (default addgene_blast_prokka_all_1166_v2.csv), DRAW_MEMORY
+# (default 1), FIG_TEXT (none by default: the grey prose goes to caption.tex
+# instead of into the figure; FIG_TEXT=all keeps it in) and CAPTION_OUT
+# (default caption.tex). Steps 3 and 4 need the
 # synbict_conda env for Prokka: set PYTHON to ~/miniconda3/envs/synbict_conda/bin/python.
 # Step 4 needs R with jsonlite, to read memory/data/*.json for row 4.
 set -euo pipefail

@@ -87,9 +87,26 @@ MEM_DIR=other/data FROM_STEP=4 ./run_all_tools_k.sh 11   # a different set of me
 ```
 
 `MEM_REAL`, `MEM_SYNTH` and `MEM_PANELK` override the three paths
-individually. `NO_SECTION_TITLES=1` now drops row 4's grey section line along
-with the other three, because row 4 goes through the same `titled()` helper as
-rows 1-3.
+individually.
+
+### Where the words go
+
+By default the figure carries no grey prose: no section lines above the rows,
+no panel subtitles, no small print under them. That text is written to
+`caption.tex` instead, by the same script, from the same objects the panels are
+drawn from -- so the numbers in the caption cannot drift from the numbers in the
+plot. `\input{}` it inside the figure environment:
+
+```latex
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figure_2_combined_k11.png}
+  \input{caption.tex}
+\end{figure*}
+```
+
+`FIG_TEXT=all` puts the prose back in the figure, for slides or for reading the
+figure on its own; `CAPTION_OUT=path.tex` writes the caption somewhere else.
 
 ## Notes
 
