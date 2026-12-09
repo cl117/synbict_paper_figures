@@ -8,11 +8,10 @@
 \caption{%
   \textbf{Annotation quality, speed and memory for SYNBICT and three
   sequence aligners.}
-  \textbf{(a--c)} Tool comparison on the same 1,166 Addgene plasmids: BLASTN is the most accurate at competitive speed. Orange is exact matching, blue is similarity matching; FlashText (SYNBICT 1) has no similarity mode.
-  \textbf{(d--f)} BLASTN against itself: exact, similar, and with a Prokka pre-pass.
-  \textbf{(g)} Per-plasmid dominance, which the equal medians in (a--c) hide: the share of the 1,166 plasmids on which BLASTN annotates more than the named tool. The balance of each column is the few plasmids on which it annotates fewer.
-  \textbf{(h)} Most annotations found on any single plasmid, in similarity mode; FlashText is exact-only.
-  \textbf{(i)} Peak memory of one annotation run, exact mode, averaged over 8 plasmids of 3.9-6.7 kb annotated against the same library. No spread is drawn because there is almost none: across the eight plasmids the full range is 0.02 \% of the mean for FlashText and within +/-0.6 \% for BWA and BLASTN, since peak memory is set by the library and by the aligner's own index rather than by the plasmid. Minimap2 is the exception, reaching 15 \% above its mean on the largest plasmid. Peak is measured over the whole process tree, so an aligner's own memory is counted, not just Python's. Prokka is omitted because its peak belongs to the pipeline of tools Prokka runs, not to a single aligner call.
+  \textbf{(a--c)} Tool comparison on the same 1,166 Addgene plasmids: BLASTN is the most accurate at competitive speed. Orange is exact matching, blue is similarity matching; FlashText (SYNBICT 1) has no similarity mode. Right of the dashed rule, in pink, is BLASTN similarity matching with a Prokka pre-pass, which adds gene prediction to the aligner rather than being a fifth aligner.
+  \textbf{(d)} Per-plasmid dominance, which the equal medians in (a--c) hide: the share of the 1,166 plasmids on which BLASTN annotates more than the named tool. The balance of each column is the few plasmids on which it annotates fewer.
+  \textbf{(e)} Most annotations found on any single plasmid, in similarity mode; FlashText is exact-only.
+  \textbf{(f)} Peak memory of one annotation run, exact mode, averaged over 8 plasmids of 3.9-6.7 kb annotated against the same library. No spread is drawn because there is almost none: across the eight plasmids the full range is 0.02 \% of the mean for FlashText and within +/-0.6 \% for BWA and BLASTN, since peak memory is set by the library and by the aligner's own index rather than by the plasmid. Minimap2 is the exception, reaching 15 \% above its mean on the largest plasmid. Peak is measured over the whole process tree, so an aligner's own memory is counted, not just Python's. Prokka is omitted because its peak belongs to the pipeline of tools Prokka runs, not to a single aligner call.
   Boxes span the interquartile range with the median marked; whiskers reach the furthest point within 1.5 IQR. Outliers are not drawn, and the linear axes are clipped just above the 99th percentile, so a few whiskers leave the panel.
 }
 \label{fig:synbict-benchmark}

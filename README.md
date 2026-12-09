@@ -45,7 +45,7 @@ SYNBICT checkouts. See `memory/README.md` and `memory/scripts/check_inputs.sh`.
 | `all_tools_json_to_csv.py` | Step 2: JSON → `all_tools_results_part_store_k11.csv` |
 | `run_blast_prokka_1166.py` | Step 3: BLASTN similar + Prokka (all) on the 1,166 plasmids → `addgene_blast_prokka_all_1166_v2.csv` (resumes from an existing CSV) |
 | `plot_figure_2_combined.R` | Step 4: Figure 2 → `figure_2_combined_k11.png` |
-| `memory/` | Row 4 (panels i j k): the loading and annotation-memory experiments and their measured JSON, which step 4 reads. See `memory/README.md` |
+| `memory/` | Panel f and the loading figure: the loading and annotation-memory experiments and their measured JSON, which step 4 reads. See `memory/README.md` |
 | `data/jet_libs/FILES.txt`, `data/cello_sequences/FILES.txt` | What the memory experiments read, and where those files live |
 | `synbict_summary.csv` | SYNBICT (FlashText) results per plasmid, input to step 4 |
 | `addgene_summary.csv` | Original BLASTN exact/similar rows used by Figure 2 rows 1 and 3 (megablast-era data), input to step 4 |
@@ -58,8 +58,8 @@ SYNBICT checkouts. See `memory/README.md` and `memory/scripts/check_inputs.sh`.
 - **Conda env `synbict_conda`** (from `SYNBICT/environment.yml`) for steps 1–3. It must have `packaging<22`; `sbol2` 1.4.1 fails in similar mode with packaging 22+.
 - **Conda env `synbict_r`** (R, with dplyr, ggplot2, tidyr, cowplot and
   **jsonlite**) for step 4. Verified on R 4.4.3 / ggplot2 4.0.5. Without the
-  memory JSON the script warns and builds rows a–h only.
-- **The memory experiments** behind panels i j k live here, in `memory/`.
+  memory JSON the script warns and builds panels a–e only.
+- **The memory experiments** behind panel f and the loading figure live here, in `memory/`.
   Re-measuring them is a separate job with its own inputs (aligners, the
   SYNBICT checkouts, the part libraries); see `memory/README.md` and
   `memory/scripts/check_inputs.sh`. Plotting needs none of that.
@@ -76,13 +76,20 @@ RSCRIPT=~/miniconda3/envs/synbict_r/bin/Rscript \
 
 - Step 1 builds the part-store index in this folder (`test_part_store.*`), then aligns all 1,166 plasmids.
 - Step 3 is the slow step: about 1 hour for 1,166 plasmids (≈3 s each).
-- Output: `figure_2_combined_k11.png` (in this folder), 16 x 18.9 in at 200 dpi,
-  rows a-k. About 7 s.
+- Output, both in this folder, at 200 dpi, about 7 s:
+  - `figure_2_combined_k11.png`, 9.75 x 5.5 in, panels a-f (main text)
+  - `figure_2_combined_k11_loading.png`, 9 x 5 in, panels a-b (supplement)
+
+  The canvases are narrow on purpose. Type scales with the canvas, so a point
+  size is legible in print only if `size * print_width / FIG_W` stays at 8 pt or
+  more. At 9.75 in the 12 pt axis text prints at 8.0 pt across the 6.5 in
+  `\linewidth` of the ACS manuscript and 8.6 pt in a 7 in `figure*`.
 
 ### Row 4
 
 ```bash
-DRAW_MEMORY=0 FROM_STEP=4 ./run_all_tools_k.sh 11        # the a-h figure, 16 x 14 in
+DRAW_MEMORY=0 FROM_STEP=4 ./run_all_tools_k.sh 11        # the a-e figure, without the memory panel
+PROKKA_SPLIT=facet Rscript plot_figure_2_combined.R synbict_summary.csv all_tools_results_part_store_k11.csv figure_2_combined_k11_facet.png addgene_blast_prokka_all_1166_v2.csv   # a-c with facet strips instead of the dashed rule (also rewrites caption.tex; set CAPTION_OUT to keep it)
 MEM_DIR=other/data FROM_STEP=4 ./run_all_tools_k.sh 11   # a different set of measurements
 ```
 
@@ -95,7 +102,7 @@ One `Rscript` call over one set of inputs writes two figures:
 
 | | panels | size | for |
 |---|---|---|---|
-| `figure_2_combined_k<N>.png` | a-i: boxplots, BLASTN vs BLASTN, bar charts | 11.5 x 7.9 in | a two-column journal figure |
+| `figure_2_combined_k<N>.png` | a-f: boxplots (aligners, then BLASTN+Prokka right of the dashed rule), bar charts | 9.75 x 5.5 in | a two-column journal figure |
 | `figure_2_combined_k<N>_loading.png` | a-b: library loading time and memory | 9 x 5 in | a single-column supplement page |
 
 They were one 11-panel figure until the arithmetic was done. The canvas was
@@ -129,3 +136,13 @@ on their own; `CAPTION_OUT` and `LOAD_CAPTION_OUT` redirect the two files.
 
 - The output will not match the committed k11 files exactly if the BLASTN/BWA/minimap2 versions or the `packaging` version differ. In the test run, similar-mode results matched the k11 reference on 20/20 plasmids once `packaging<22` was in place.
 - `synbict_summary.csv` is the committed copy. It was produced from `combined_exact_similar_combo_results_4_26.json`, which is not included here.
+
+## SeqImprove figure (paper Figure 2)
+
+Not generated here. `SYNBICT/paper/Figures/screenshot_seqimprove_2.pdf` is a
+three-panel export made by hand (sequence view, annotation list, configuration
+panel), each panel cropped and enlarged separately so its UI text lands at
+7-9 pt when the figure is printed at the 6.5 in \linewidth. An earlier attempt
+stitched two full-window screenshots with a script; side by side at native
+width the arithmetic caps out near 5 pt, so it was dropped. The raw shots are
+kept in `seqimprove/` for reference.
