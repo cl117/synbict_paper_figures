@@ -17,4 +17,4 @@ python "$SCRIPTS/bench_loading.py" "$DATA/loading_real.json" \
   "$WORK"/real/real_{100,300,1000,3000,4889}.xml
 
 python "$SCRIPTS/bench_loading.py" "$DATA/loading.json" \
-  "$WORK"/libs/lib_{100,300,1000,3000,10000,30000}.xml
+  "$WORK"/libs/lib_{100,300,1000,3000,5000,10000,15000,20000,25000,30000}.xml

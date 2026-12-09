@@ -15,6 +15,6 @@ for n in 100 300 1000 3000 4889; do
 done
 
 CIDAR=("$JET_LIBS"/*CIDAR*.xml)
-for n in 100 300 1000 3000 10000 30000; do
+for n in 100 300 1000 3000 5000 10000 15000 20000 25000 30000; do
   python "$SCRIPTS/make_library.py" "$n" "$WORK/libs/lib_$n.xml" "${CIDAR[@]}"
 done
