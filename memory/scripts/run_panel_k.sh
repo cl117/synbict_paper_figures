@@ -6,7 +6,8 @@
 # total was 147.2 MB. A forked-but-not-exec'd child is NOT summed: it shares
 # copy-on-write pages with its parent.
 #
-# 8 plasmids x 5 configs, one process per run, ~6 min total.
+# 8 plasmids x 6 configs, one process per run, ~7 min total. CONFIGS="..."
+# reruns a subset; the other configs' JSON files are left as they are.
 set -e
 source "$(dirname "$0")/../env.sh"
 OUT=${OUT:-$DATA/panel_k}
@@ -20,7 +21,7 @@ if [ ! -f "$WORK/memprof/test.parts.sqlite" ]; then
 fi
 
 for t in 0x01 0x04 0x06 0x07 0x08 0x0B 0x0E 0x19; do
-  for c in flashtext bwa_exact blast_exact minimap2_exact prokka_blast_exact; do
+  for c in ${CONFIGS:-flashtext flashtext_store bwa_exact blast_exact minimap2_exact prokka_blast_exact}; do
     printf '%-6s %-20s ' "$t" "$c"
     python -I -W ignore "$SCRIPTS/mem_profile_peak.py" "$c" \
       --target "$SEQ_DIR/$t.fasta" --workdir "$WORK/memprof" \

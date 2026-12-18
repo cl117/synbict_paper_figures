@@ -1,0 +1,62 @@
+{
+ "/home/sophi/git_repo/SYNBICT_experiment_and_analysis/addgene100006.xml": {
+  "ms": 11658.741315997759,
+  "trie_ms": 11625.260234999587,
+  "annotate_ms": 33.48108099817182,
+  "n": 2
+ },
+ "/home/sophi/git_repo/SYNBICT/11508_addgene_out.xml": {
+  "ms": 6729.581650997716,
+  "trie_ms": 6713.306554000155,
+  "annotate_ms": 16.275096997560468,
+  "n": 1
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x01.fasta": {
+  "ms": 3905.973479999375,
+  "trie_ms": 3743.1484400003683,
+  "annotate_ms": 162.82503999900655,
+  "n": 18
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x04.fasta": {
+  "ms": 7395.612890999473,
+  "trie_ms": 7266.23559500149,
+  "annotate_ms": 129.3772959979833,
+  "n": 16
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x06.fasta": {
+  "ms": 6831.4152370003285,
+  "trie_ms": 6671.773641002801,
+  "annotate_ms": 159.64159599752747,
+  "n": 22
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x07.fasta": {
+  "ms": 6691.01371799843,
+  "trie_ms": 6621.203832997708,
+  "annotate_ms": 69.80988500072272,
+  "n": 12
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x08.fasta": {
+  "ms": 7085.991070998716,
+  "trie_ms": 6989.840676000313,
+  "annotate_ms": 96.1503949984035,
+  "n": 14
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x0B.fasta": {
+  "ms": 3866.1341150000226,
+  "trie_ms": 3750.6726540013915,
+  "annotate_ms": 115.46146099863108,
+  "n": 14
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x0E.fasta": {
+  "ms": 6586.520462002227,
+  "trie_ms": 6513.2426010022755,
+  "annotate_ms": 73.27786099995137,
+  "n": 13
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x19.fasta": {
+  "ms": 4008.837153996865,
+  "trie_ms": 3878.969966997829,
+  "annotate_ms": 129.86718699903577,
+  "n": 20
+ }
+}

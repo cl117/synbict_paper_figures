@@ -7,7 +7,7 @@
 %   \end{figure}
 \caption{%
   \textbf{What a part library costs to load, against library size.}
-  \textbf{(a)} Wall-clock time and \textbf{(b)} peak memory, both axes logarithmic. SYNBICT 1 loads the library into pySBOL2 objects and builds a FlashText trie, and pays that cost in every process. SYNBICT 2 builds a part store once per library (\texttt{-bi}, dashed) and thereafter opens it per process (solid), which is flat in both time and memory across three orders of magnitude of library size. At the 4,889-part benchmark library the per-process cost is 28.6 s and 1,092 MB for SYNBICT 1 against 2.1 ms and 1.2 MB for SYNBICT 2.
-  Filled markers are subsets of the real jet libraries, to 4,889 parts; open markers are the 133 CIDAR parts replicated to 30,000, which carry the trend past the real library. The dotted rule marks the real library's size. Peak memory is measured over the whole process tree.
+  \textbf{(a)} Wall-clock time and \textbf{(b)} peak memory, on a logarithmic y axis. SYNBICT 1 loads the library into pySBOL2 objects and builds a FlashText trie, and pays that cost in every process. SYNBICT 2 builds a part store once per library (\texttt{-bi}, dashed) and thereafter opens it per process (solid), which is flat in both time and memory at every library size measured. At the 4,889-part benchmark library the per-process cost is 28.6 s and 1,092 MB for SYNBICT 1 against 2.1 ms and 1.2 MB for SYNBICT 2.
+   The libraries are the 133 CIDAR MoClo parts replicated to between 1,000 and 30,000 parts, each replicate given a distinct identity and about 1 \% substitutions, because the real jet libraries end at 4,889 parts. Subsets of the real libraries, run at 1,000 and 3,000 parts, agree with the replicated library to within 20 \% in both time and memory for SYNBICT 1 loading and for the SYNBICT 2 build. Peak memory is measured over the whole process tree.
 }
 \label{fig:synbict-loading}

@@ -1,0 +1,272 @@
+{
+ "/home/sophi/git_repo/SYNBICT_experiment_and_analysis/addgene100006.xml": {
+  "flashtext_v2_prebuilt": {
+   "ms": 29.622742000356084,
+   "n": 2,
+   "len": 13281
+  },
+  "flashtext_v2_rebuild": {
+   "ms": 8639.797205996729,
+   "n": 2,
+   "len": 13281
+  },
+  "blast_exact": {
+   "ms": 106.06218100292608,
+   "n": 2,
+   "len": 13281
+  },
+  "bwa_exact": {
+   "ms": 672.9471709986683,
+   "n": 2,
+   "len": 13281
+  },
+  "minimap2_exact": {
+   "ms": 156.76496900050552,
+   "n": 2,
+   "len": 13281
+  }
+ },
+ "/home/sophi/git_repo/SYNBICT/11508_addgene_out.xml": {
+  "flashtext_v2_prebuilt": {
+   "ms": 16.63701600045897,
+   "n": 1,
+   "len": 6099
+  },
+  "flashtext_v2_rebuild": {
+   "ms": 5052.6983970012225,
+   "n": 1,
+   "len": 6099
+  },
+  "blast_exact": {
+   "ms": 76.18755599833094,
+   "n": 1,
+   "len": 6099
+  },
+  "bwa_exact": {
+   "ms": 87.45987600195804,
+   "n": 1,
+   "len": 6099
+  },
+  "minimap2_exact": {
+   "ms": 154.7895730000164,
+   "n": 1,
+   "len": 6099
+  }
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x01.fasta": {
+  "flashtext_v2_prebuilt": {
+   "ms": 35.2920039986202,
+   "n": 18,
+   "len": 6469
+  },
+  "flashtext_v2_rebuild": {
+   "ms": 9052.934917999664,
+   "n": 18,
+   "len": 6469
+  },
+  "blast_exact": {
+   "ms": 219.99357899767347,
+   "n": 44,
+   "len": 6469
+  },
+  "bwa_exact": {
+   "ms": 134.81670600231155,
+   "n": 44,
+   "len": 6469
+  },
+  "minimap2_exact": {
+   "ms": 240.75845500192372,
+   "n": 42,
+   "len": 6469
+  }
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x04.fasta": {
+  "flashtext_v2_prebuilt": {
+   "ms": 3998.28691500079,
+   "n": 16,
+   "len": 5632
+  },
+  "flashtext_v2_rebuild": {
+   "ms": 9301.040741000179,
+   "n": 16,
+   "len": 5632
+  },
+  "blast_exact": {
+   "ms": 199.54707299984875,
+   "n": 39,
+   "len": 5632
+  },
+  "bwa_exact": {
+   "ms": 112.28914999810513,
+   "n": 39,
+   "len": 5632
+  },
+  "minimap2_exact": {
+   "ms": 238.5329399985494,
+   "n": 37,
+   "len": 5632
+  }
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x06.fasta": {
+  "flashtext_v2_prebuilt": {
+   "ms": 39.78401999847847,
+   "n": 22,
+   "len": 6677
+  },
+  "flashtext_v2_rebuild": {
+   "ms": 5554.936626998824,
+   "n": 22,
+   "len": 6677
+  },
+  "blast_exact": {
+   "ms": 238.70071500277845,
+   "n": 48,
+   "len": 6677
+  },
+  "bwa_exact": {
+   "ms": 152.89283200036152,
+   "n": 48,
+   "len": 6677
+  },
+  "minimap2_exact": {
+   "ms": 263.1245709999348,
+   "n": 46,
+   "len": 6677
+  }
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x07.fasta": {
+  "flashtext_v2_prebuilt": {
+   "ms": 22.025004000170156,
+   "n": 12,
+   "len": 3919
+  },
+  "flashtext_v2_rebuild": {
+   "ms": 9026.894588001596,
+   "n": 12,
+   "len": 3919
+  },
+  "blast_exact": {
+   "ms": 151.76825399976224,
+   "n": 27,
+   "len": 3919
+  },
+  "bwa_exact": {
+   "ms": 73.70440300292103,
+   "n": 27,
+   "len": 3919
+  },
+  "minimap2_exact": {
+   "ms": 205.5195629982336,
+   "n": 27,
+   "len": 3919
+  }
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x08.fasta": {
+  "flashtext_v2_prebuilt": {
+   "ms": 18.652565002412302,
+   "n": 14,
+   "len": 4795
+  },
+  "flashtext_v2_rebuild": {
+   "ms": 10039.273876998777,
+   "n": 14,
+   "len": 4795
+  },
+  "blast_exact": {
+   "ms": 186.76766299904557,
+   "n": 33,
+   "len": 4795
+  },
+  "bwa_exact": {
+   "ms": 105.55883800043375,
+   "n": 33,
+   "len": 4795
+  },
+  "minimap2_exact": {
+   "ms": 231.64200400060508,
+   "n": 31,
+   "len": 4795
+  }
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x0B.fasta": {
+  "flashtext_v2_prebuilt": {
+   "ms": 21.532209000724833,
+   "n": 14,
+   "len": 4763
+  },
+  "flashtext_v2_rebuild": {
+   "ms": 4953.514583998185,
+   "n": 14,
+   "len": 4763
+  },
+  "blast_exact": {
+   "ms": 186.1078379988612,
+   "n": 33,
+   "len": 4763
+  },
+  "bwa_exact": {
+   "ms": 103.05192200030433,
+   "n": 33,
+   "len": 4763
+  },
+  "minimap2_exact": {
+   "ms": 225.97013800259447,
+   "n": 31,
+   "len": 4763
+  }
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x0E.fasta": {
+  "flashtext_v2_prebuilt": {
+   "ms": 20.507702000031713,
+   "n": 13,
+   "len": 3909
+  },
+  "flashtext_v2_rebuild": {
+   "ms": 8630.032183998992,
+   "n": 13,
+   "len": 3909
+  },
+  "blast_exact": {
+   "ms": 145.03933600281016,
+   "n": 25,
+   "len": 3909
+  },
+  "bwa_exact": {
+   "ms": 79.86917899688706,
+   "n": 25,
+   "len": 3909
+  },
+  "minimap2_exact": {
+   "ms": 199.47845500064432,
+   "n": 25,
+   "len": 3909
+  }
+ },
+ "/home/sophi/git_repo/SYNBICT/test_bundle/cello/sequences/0x19.fasta": {
+  "flashtext_v2_prebuilt": {
+   "ms": 36.93369300162885,
+   "n": 20,
+   "len": 5883
+  },
+  "flashtext_v2_rebuild": {
+   "ms": 9044.888053998875,
+   "n": 20,
+   "len": 5883
+  },
+  "blast_exact": {
+   "ms": 207.7168720024929,
+   "n": 41,
+   "len": 5883
+  },
+  "bwa_exact": {
+   "ms": 138.84578099896316,
+   "n": 41,
+   "len": 5883
+  },
+  "minimap2_exact": {
+   "ms": 264.16989199788077,
+   "n": 41,
+   "len": 5883
+  }
+ }
+}

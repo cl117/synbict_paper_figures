@@ -77,7 +77,7 @@ RSCRIPT=~/miniconda3/envs/synbict_r/bin/Rscript \
 - Step 1 builds the part-store index in this folder (`test_part_store.*`), then aligns all 1,166 plasmids.
 - Step 3 is the slow step: about 1 hour for 1,166 plasmids (≈3 s each).
 - Output, both in this folder, at 200 dpi, about 7 s:
-  - `figure_2_combined_k11.png`, 9.75 x 5.5 in, panels a-f (main text)
+  - `figure_2_combined_k11.png`, 9.75 x 7.9 in, panels a-h (main text)
   - `figure_2_combined_k11_loading.png`, 9 x 5 in, panels a-b (supplement)
 
   The canvases are narrow on purpose. Type scales with the canvas, so a point
@@ -102,7 +102,7 @@ One `Rscript` call over one set of inputs writes two figures:
 
 | | panels | size | for |
 |---|---|---|---|
-| `figure_2_combined_k<N>.png` | a-f: boxplots (aligners, then BLASTN+Prokka right of the dashed rule), bar charts | 9.75 x 5.5 in | a two-column journal figure |
+| `figure_2_combined_k<N>.png` | a-h: boxplots (aligners, then BLASTN+Prokka right of the dashed rule), bar charts, library loading | 9.75 x 7.9 in | a two-column journal figure |
 | `figure_2_combined_k<N>_loading.png` | a-b: library loading time and memory | 9 x 5 in | a single-column supplement page |
 
 They were one 11-panel figure until the arithmetic was done. The canvas was

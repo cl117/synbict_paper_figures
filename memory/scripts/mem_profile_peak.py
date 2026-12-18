@@ -3,6 +3,8 @@
 Answers "which step is the peak?" for one target against one library, for:
 
   flashtext           SYNBICT 1 (master): whole library in pySBOL2 + FlashText trie
+  flashtext_store     SYNBICT 2: FlashText trie built from the library FASTA, parts
+                      read from the part store (-flashtext)
   bwa_exact           SYNBICT 2: BWA over the part store
   blast_exact         SYNBICT 2: BLASTN
   minimap2_exact      SYNBICT 2: Minimap2
@@ -21,6 +23,7 @@ that was running, so the peak can be attributed rather than just reported.
 Phases, in order:
 
   flashtext            load_target, load_library, build_trie, annotate
+  flashtext_store      load_target, open_store, build_trie, align, annotate
   the four others      load_target, open_store, align, annotate
                        (prokka_blast_exact aligns twice: align, align_prokka)
 
@@ -219,8 +222,18 @@ def run_v2(peak, args):
     sam = os.path.join(args.workdir, 'aligned.sam')
     txt = os.path.join(args.workdir, 'aligned.txt')
 
+    if args.config == 'flashtext_store':
+        # FlashText has no index file: the trie is built in every run, from the
+        # FASTA the three aligners index, so it is charged to the run.
+        from sequences_to_features.FlashTextMatcher import FlashTextMatcher
+        from sequences_to_features.sbol_utils import sbol_sequence
+        with peak.phase_ctx('build_trie'):
+            matcher = FlashTextMatcher(prefix + '.fasta', MIN_FEATURE_LENGTH)
+
     with peak.phase_ctx('align'):
-        if args.config == 'bwa_exact':
+        if args.config == 'flashtext_store':
+            inline, rc = matcher.extract_matches(sbol_sequence(doc))
+        elif args.config == 'bwa_exact':
             from sequences_to_features.BwaAligner import BwaAligner
             BwaAligner(prefix).align(doc, sam, True, query_seq=None)
             mapper = SAMFeatureMapper(sam)
@@ -316,7 +329,7 @@ def prep(args):
 
 
 # ---------------------------------------------------------------- main
-CONFIGS = ('flashtext', 'bwa_exact', 'blast_exact', 'minimap2_exact',
+CONFIGS = ('flashtext', 'flashtext_store', 'bwa_exact', 'blast_exact', 'minimap2_exact',
            'prokka_blast_exact')
 
 

@@ -59,7 +59,7 @@ scripts/
 data/
   loading_real.json       panels i/j, filled markers
   loading.json            panels i/j, open markers
-  panel_k/*.json          panel k: 8 plasmids x 5 configs
+  panel_k/*.json          panel k: 8 plasmids x 6 configs (flashtext = SYNBICT 1, flashtext_store = FlashText in SYNBICT 2)
   single_sample/*.json    the first one-plasmid runs, kept for comparison
   annotation.json         per-plasmid time, all tools, both modes
   logs/                   console output of the runs the JSON came from

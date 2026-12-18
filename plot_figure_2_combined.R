@@ -2,7 +2,8 @@
 # Combined Figure 2: the original 2x3 boxplots PLUS a per-plasmid dominance row
 # PLUS the loading/memory row.
 # Two figures come out of one run over one set of inputs.
-#   main  rows a-c tool comparison (+ BLASTN with Prokka), d-f bar charts
+#   main  rows a-c tool comparison (+ BLASTN with Prokka), d-f bar charts,
+#         g-h library loading time and memory
 #   SI    a b       library loading: time and peak memory against library size
 # They were one 11-panel figure until the arithmetic was done: the canvas was
 # 16 in wide, so at a journal's ~7 in column every 12 pt axis label printed at
@@ -95,7 +96,7 @@ GEOM_LAB <- 4.1    # bar-value labels drawn with geom_text
 # argued for, grey is the baseline it is measured against.
 BAR_HI   <- "#0072B2"
 BAR_BASE <- "#BEBEBE"
-BAR_W    <- 0.36   # bar width, shared by d, e and f
+BAR_W    <- 0.36   # bar width in panel e; d and f are matched to it on the page
 
 # ── boxplot panel builders (from plot_figure_2_synbict_sample.R) ──────────────
 plot_metric <- function(raw_data, y_raw, ylabel, title, log_y = FALSE, show_legend = FALSE) {
@@ -173,31 +174,34 @@ pal <- c(more=BAR_HI, equal=BAR_BASE, fewer="#D55E00")
 
 # Columns, not bars: four comparisons read fine across the x axis and the panel
 # then costs a column of width rather than most of the row.
-# Panel d alone uses a wider bar: its percentages are written inside the bar in
-# white, and at BAR_W the text is wider than the bar, so the leading digit falls
-# onto the white background and disappears.
-BAR_W_G <- 0.62
+# Panel d's bars are drawn the same width on the page as e's. Bar width is a
+# fraction of one x slot and d's slots are not the same width as e's, so the
+# fraction differs: measured against e's bars in the rendered figure.
+# Re-measure if the row's rel_widths change.
+BAR_W_D <- 0.26
+# Only the blue share is labelled -- it is the number the panel is about -- and
+# it sits above its own bar, in the bar's column, as the values in e and f do.
+lab_df <- wtl_df %>% filter(outcome == "more")
 pA <- ggplot(wtl_df, aes(comparison, pct, fill = outcome)) +
-  geom_col(width = BAR_W_G, colour = "white", position = position_stack(reverse = TRUE)) +
-  geom_text(data = subset(wtl_df, outcome != "fewer" & pct >= 10),
-            aes(label = sprintf("%.0f%%", pct), colour = outcome),
-            position = position_stack(vjust = 0.5, reverse = TRUE),
-            fontface = "bold", size = GEOM_LAB, show.legend = FALSE) +
-  geom_text(data = subset(wtl_df, outcome == "more" & pct >= 0.5 & pct < 10),
-            aes(x = comparison, y = pct + 3.5, label = sprintf("%.0f%%", pct)),
-            colour = BAR_HI, fontface = "bold", size = GEOM_LAB,
+  geom_col(width = BAR_W_D, colour = "white", position = position_stack(reverse = TRUE)) +
+  geom_text(data = lab_df,
+            aes(x = comparison, y = 100, label = sprintf("%.0f%%", pct)),
+            colour = BAR_HI, vjust = -0.4, fontface = "bold", size = GEOM_LAB + 0.2,
             inherit.aes = FALSE, show.legend = FALSE) +
   scale_fill_manual(values = pal, limits = c("more","equal"), labels = c("BLASTN more","equal"), name = NULL) +
-  scale_colour_manual(values = c(more="white", equal="grey35", fewer="white")) +
   scale_x_discrete(labels = function(x)
     sub("^BLASTN ", "", sub(" vs ", "\nvs\n", x))) +
-  scale_y_continuous(expand = expansion(mult = c(0,0.01)), limits = c(0,100)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.22)), limits = c(0,100),
+                     breaks = seq(0, 100, 25)) +
   labs(title = "Does BLASTN annotate more?",
        x = NULL, y = "% of plasmids") +
   theme_classic(base_size = FS_BASE) +
-  theme(plot.title = element_text(face="bold", size=FS_TITLE),
+  # The title is longer than this narrow panel's plotting area, so it starts
+  # from the plot's left edge (just right of the panel letter), not the axis.
+  theme(plot.title = element_text(face="bold", size=FS_TITLE, margin = margin(l = 14, b = 5.5)),
+        plot.title.position = "plot",
         legend.position = "bottom",
-        axis.text.x = element_text(size = FS_AXIS - 0.5, lineheight = 0.95),
+        axis.text.x = element_text(size = FS_AXIS - 1.5, lineheight = 0.95),
         panel.grid.major.y = element_line(colour="grey85", linetype="dashed"))
 
 ceil <- data.frame(tool = factor(c("FlashText","Minimap2","BWA","BLASTN"),
@@ -226,9 +230,11 @@ pB <- ggplot(ceil, aes(tool, mx, fill = factor(is_b))) +
 FIG_W   <- 9.75                   # inches; 12 pt axis text -> 8.0 pt at the
                                   # 6.5 in \linewidth of the ACS manuscript,
                                   # 8.6 pt in a 7 in two-column figure*
-FIG_H   <- 5.5                    # inches taken by rows 1-2
-# Row 1 also carries the match-type legend strip under its panels.
-BASE_RH <- c(1, 0.95)
+# Row 1 also carries the match-type legend strip under its panels; row 3 is
+# the loading panels and is drawn only with the memory data.
+BASE_RH <- c(1, 0.95, 0.85)
+ROW_IN  <- 5.5 / 1.95             # inches per unit of BASE_RH
+FIG_H   <- NULL                   # set from the rows actually drawn, below
 LOAD_W  <- 9                      # inches; 12 pt axis text -> 8.0 pt at 6 in
 LOAD_H  <- 5.0
 
@@ -261,11 +267,8 @@ STAGE_LAB <- c(v1       = "SYNBICT 1: load library + build trie (every process)"
                v2_build = "SYNBICT 2: build store (-bi, once per library)",
                v2_open  = "SYNBICT 2: open store (every process)")
 STAGE_COL <- c(v1 = V1C, v2_build = V2BC, v2_open = V2C)
-STAGE_LTY <- c(v1 = "solid", v2_build = "dashed", v2_open = "solid")
-# stage x series -> plotting character. Filled for real, hollow for replicated.
-STAGE_SHP <- c(v1.real = 16, v2_build.real = 15, v2_open.real = 16,
-               v1.replicated = 1, v2_build.replicated = 0, v2_open.replicated = 1)
-
+STAGE_LTY <- c(v1 = "solid", v2_build = "42", v2_open = "solid")   # 4 on, 2 off
+STAGE_FILL <- c(v1 = V1C, v2_build = "white", v2_open = V2C)
 read_loading <- function(path, series) {
   if (!file.exists(path)) return(NULL)
   d <- jsonlite::fromJSON(path)
@@ -304,27 +307,53 @@ if (DRAW_MEMORY) {
   log_lab <- function(x) parse(text = paste0("10^", log10(x)))
   decades <- function(x) 10^seq(floor(log10(min(x))), ceiling(log10(max(x))))
 
-  plot_loading <- function(yvar, ylabel, title) {
-    ggplot(mem_load, aes(parts, .data[[yvar]])) +
-      # The real library ends at 4,889 parts; say so rather than leaving the
-      # reader to wonder why the filled markers stop.
-      geom_vline(xintercept = real_max, colour = "grey55",
-                 linetype = "dotted", linewidth = 0.6) +
-      geom_line(aes(colour = stage, linetype = stage, group = key,
-                    linewidth = series, alpha = series)) +
-      geom_point(aes(colour = stage, shape = key, size = series,
-                     alpha = series)) +
-      scale_colour_manual(values = STAGE_COL, labels = STAGE_LAB, name = NULL) +
-      scale_linetype_manual(values = STAGE_LTY, labels = STAGE_LAB, name = NULL) +
-      scale_shape_manual(values = STAGE_SHP, guide = "none") +
-      scale_linewidth_manual(values = c(real = 1.7, replicated = 1.0),
-                             guide = "none") +
-      scale_size_manual(values = c(real = 3.0, replicated = 2.6),
-                        guide = "none") +
-      scale_alpha_manual(values = c(real = 1, replicated = 1),
-                         guide = "none") +
-      scale_x_log10(breaks = decades, labels = log_lab) +
+  # Only the replicated series is drawn, from 1,000 parts: one marker style,
+  # one line per stage, evenly spaced sizes out to 30,000. The real jet subsets
+  # stop at 4,889 parts and on a linear x axis sat on top of the replicated
+  # points; they are not plotted, but they are what licenses the replicated
+  # library as a stand-in, so the caption states how closely the two agree
+  # (real_vs_rep below) and quotes the real library's per-process cost.
+  LOAD_MIN_PARTS <- 1000
+  # 3,000 is left over from the first, log-spaced sweep (100, 300, 1,000,
+  # 3,000, ...). Every other size from 5,000 up is a multiple of 5,000, so on
+  # a linear axis it reads as a stray extra point. Measured, not plotted.
+  LOAD_SKIP_PARTS <- 3000
+  mem_plot <- mem_load %>%
+    filter(series == "replicated", parts >= LOAD_MIN_PARTS,
+           !parts %in% LOAD_SKIP_PARTS)
+  # Largest relative gap between the two series at the sizes both were run at,
+  # over SYNBICT 1 loading and the SYNBICT 2 build, time and memory. The
+  # open-store stage is left out: at ~1 ms its run-to-run noise is the signal.
+  real_vs_rep <- inner_join(
+      mem_load %>% filter(series == "real", stage != "v2_open"),
+      mem_load %>% filter(series == "replicated", stage != "v2_open"),
+      by = c("parts", "stage"), suffix = c(".real", ".rep")) %>%
+    filter(parts >= LOAD_MIN_PARTS)
+  agree_sizes <- sort(unique(real_vs_rep$parts))
+  agree_pct <- ceiling(100 * max(abs(real_vs_rep$seconds.rep / real_vs_rep$seconds.real - 1),
+                                 abs(real_vs_rep$peak_mb.rep / real_vs_rep$peak_mb.real - 1)))
+
+  plot_loading <- function(yvar, ylabel, title, lab = STAGE_LAB) {
+    ggplot(mem_plot, aes(parts, .data[[yvar]])) +
+      # Thin lines, one marker shape. The one-time build is the dashed line,
+      # and its markers are open circles: a white-filled marker drawn over the
+      # line hides the dash ends that would otherwise butt into it, and "open
+      # vs filled" separates it from the solid open-store line at a glance.
+      geom_line(aes(colour = stage, linetype = stage, group = key),
+                linewidth = 0.7, lineend = "round") +
+      geom_point(aes(colour = stage, fill = stage), shape = 21,
+                 size = 2.1, stroke = 0.85) +
+      scale_colour_manual(values = STAGE_COL, labels = lab, name = NULL) +
+      scale_fill_manual(values = STAGE_FILL, labels = lab, name = NULL) +
+      scale_linetype_manual(values = STAGE_LTY, labels = lab, name = NULL) +
+      # Linear x, log y: the library sizes are read off directly, and the y
+      # axis still has to span six orders of magnitude between the versions.
+      scale_x_continuous(breaks = seq(0, 30000, 10000),
+                         labels = function(x) format(x, big.mark = ",", trim = TRUE,
+                                                     scientific = FALSE),
+                         expand = expansion(mult = c(0.03, 0.13))) +
       scale_y_log10(breaks = decades, labels = log_lab) +
+      expand_limits(x = 0) +
       labs(title = title, x = "Library size (parts)", y = ylabel) +
       theme_classic(base_size = FS_BASE) +
       theme(plot.title = element_text(face = "bold", size = FS_TITLE),
@@ -349,30 +378,20 @@ if (DRAW_MEMORY) {
             legend.key.width = unit(2.2, "lines"),
             legend.background = element_blank(), legend.key = element_blank()))
 
-  leg_series <- get_legend(
-    ggplot(data.frame(x = 1:2, y = 1:2,
-                      s = factor(c(sprintf("real jet parts (to %s)",
-                                           format(real_max, big.mark = ",")),
-                                   "replicated library"),
-                                 levels = c(sprintf("real jet parts (to %s)",
-                                                    format(real_max, big.mark = ",")),
-                                            "replicated library"))),
-           aes(x, y, shape = s)) +
-      geom_point(size = 3.0, colour = "#333333") +
-      scale_shape_manual(values = c(16, 1), name = "Library series") +
-      theme_classic(base_size = FS_BASE) +
-      theme(legend.position = "bottom", legend.direction = "vertical",
-            legend.text = element_text(size = FS_LEG),
-            legend.title = element_text(size = FS_LEG),
-            legend.background = element_blank(), legend.key = element_blank()))
-
   # Panel k. Peak RSS is parent + exec'd children (mem_profile_peak.py), not
   # /usr/bin/time's largest single process: %M reported the Python process in
   # every case and never the aligner, which made all the tools look identical.
   # Prokka is left out -- its peak is dominated by the pipeline of tools Prokka
   # itself runs, so it is not comparable with a single aligner call.
-  K_ORDER <- c(flashtext = "FlashText", bwa_exact = "BWA",
-               minimap2_exact = "Minimap2", blast_exact = "BLASTN")
+  # Two FlashText bars. "flashtext" is SYNBICT 1 as released, which parses the
+  # whole library into pySBOL2 before it builds the trie. "flashtext_store" is
+  # the same matcher inside SYNBICT 2 (-flashtext): the trie is built from the
+  # library FASTA and the parts come from the part store, exactly as for the
+  # three aligners. The second is the like-for-like comparison of matching
+  # methods; the first shows what the version change saved on top of it.
+  K_ORDER <- c(flashtext = "SYNBICT 1", flashtext_store = "FlashText",
+               bwa_exact = "BWA", minimap2_exact = "Minimap2",
+               blast_exact = "BLASTN")
   k_files <- if (dir.exists(MEM_PANELK))
     list.files(MEM_PANELK, "\\.json$", full.names = TRUE) else character(0)
   kd <- bind_rows(lapply(k_files, function(f) {
@@ -396,8 +415,11 @@ if (DRAW_MEMORY) {
   # instead -- including minimap2, the one tool that does vary (+16.6 % on the
   # largest plasmid). Peak memory is set by the library and the aligner index,
   # not by the 4-7 kb plasmid being annotated.
+  # Panel f is wider than e, so the same on-page bar width is a smaller
+  # fraction of its x slot (measured, as for panel d).
+  BAR_W_F <- 0.3575  # five bars now: 0.286 * 5/4 keeps the on-page width
   pK <- ggplot(ks, aes(tool, mean_mb, fill = version)) +
-    geom_col(width = BAR_W, colour = "white") +
+    geom_col(width = BAR_W_F, colour = "white") +
     geom_text(aes(label = format(round(mean_mb), big.mark = ",", trim = TRUE)),
               vjust = -0.5, fontface = "bold", size = GEOM_LAB + 0.2) +
     scale_fill_manual(values = c("SYNBICT 1" = BAR_BASE, "SYNBICT 2" = BAR_HI),
@@ -456,7 +478,7 @@ row1 <- titled(
 row2 <- if (DRAW_MEMORY) {
   titled(
     noted(
-      plot_grid(plotlist = pad(pA, pB, pK), nrow = 1, rel_widths = c(1.5, 1, 1),
+      plot_grid(plotlist = pad(pA, pB, pK), nrow = 1, rel_widths = c(1.3, 1, 1.25),
                 labels = c("d", "e", "f"), align = "h", axis = "tb",
                 label_fontface = "bold", label_size = LB),
       sprintf(paste("d  n = %s plasmids. The balance of each column is the",
@@ -480,13 +502,43 @@ row2 <- if (DRAW_MEMORY) {
     "Per-plasmid dominance: what the boxplots' equal medians hide")
 }
 
-fig <- plot_grid(plotlist = list(row1, row2), ncol = 1,
-                 rel_heights = BASE_RH)
+# Row 3: library loading time and memory against library size, with the
+# legend in the third column, where rows 1 and 2 have a panel. Under the
+# panels there is no room: a one-line stage label is wider than a panel, so
+# the labels are wrapped and set at the inset-legend size instead.
+rows <- list(row1, row2)
+if (DRAW_MEMORY) {
+  wrap_lab <- c(v1       = "SYNBICT 1: load library\n+ build trie (every process)",
+                v2_build = "SYNBICT 2: build store\n(-bi, once per library)",
+                v2_open  = "SYNBICT 2: open store\n(every process)")
+  leg_theme <- theme(legend.position = "right", legend.direction = "vertical",
+                     legend.text = element_text(size = FS_LEGIN, lineheight = 0.9),
+                     legend.title = element_text(size = FS_LEGIN),
+                     legend.key.width = unit(2.0, "lines"),
+                     legend.key.height = unit(1.75, "lines"),
+                     legend.justification = "left",
+                     legend.background = element_blank(), legend.key = element_blank())
+  leg_stage_main <- get_legend(
+    plot_loading("seconds", "Time (s)", "", lab = wrap_lab) +
+      leg_theme)
+  row3 <- titled(
+    plot_grid(plotlist = c(pad(pI, pJ),
+                           list(ggdraw() +
+                                  draw_grob(leg_stage_main, x = 0, y = 0.30, width = 1, height = 0.50))),
+              nrow = 1, labels = c("g", "h", ""), align = "h", axis = "tb",
+              label_fontface = "bold", label_size = LB),
+    paste("Library loading: SYNBICT 1 rebuilds the library in every process;",
+          "SYNBICT 2 builds it once and opens it from disk"))
+  rows <- c(rows, list(row3))
+}
+fig <- plot_grid(plotlist = rows, ncol = 1,
+                 rel_heights = BASE_RH[seq_along(rows)])
 OUT <- if (length(args) >= 3) args[3] else
   if (SHOW_TEXT) "figure_2_combined_annotated.png" else "figure_2_combined.png"
+FIG_H <- round(ROW_IN * sum(BASE_RH[seq_along(rows)]), 2)
 ggsave(OUT, fig, width = FIG_W, height = FIG_H, dpi = 200, bg = "white")
 cat("wrote ", OUT, " (", FIG_W, " x ", FIG_H, " in, panels a-",
-    if (DRAW_MEMORY) "f" else "e", ")\n", sep = "")
+    if (DRAW_MEMORY) "h" else "e", ")\n", sep = "")
 
 # ── the loading figure, for the supplement ───────────────────────────────────
 # Its own figure rather than two more panels on the main one: it answers a
@@ -499,14 +551,12 @@ if (DRAW_MEMORY) {
       plot_grid(
         plot_grid(plotlist = pad(pI, pJ), nrow = 1, labels = c("a", "b"),
                   label_fontface = "bold", label_size = LB),
-        plot_grid(leg_stage, leg_series, nrow = 1, rel_widths = c(1.5, 1)),
+        leg_stage,
         ncol = 1, rel_heights = c(1, 0.24)),
-      sprintf(paste("a, b  Filled markers: subsets of the jet libraries",
-                    "(real parts, to %s). Open markers: the 133 CIDAR parts",
-                    "replicated to %s, which carry the trend past the real",
-                    "library. Dotted rule marks the real library's size."),
-              format(real_max, big.mark = ","),
-              format(max(mem_load$parts), big.mark = ","))),
+      sprintf(paste("a, b  The 133 CIDAR parts replicated to between %s and %s",
+                    "parts, each replicate a distinct sequence."),
+              format(LOAD_MIN_PARTS, big.mark = ","),
+              format(max(mem_plot$parts), big.mark = ","))),
     paste("Library loading: SYNBICT 1 rebuilds the library in every process;",
           "SYNBICT 2 builds it once and opens it from disk"))
   ggsave(LOAD_OUT, load_fig, width = LOAD_W, height = LOAD_H, dpi = 200,
@@ -562,6 +612,31 @@ if (DRAW_MEMORY) {
             100 * (max(kd$peak[kd$tool == "Minimap2"]) /
                    mean(kd$peak[kd$tool == "Minimap2"]) - 1)))
 }
+if (DRAW_MEMORY) {
+  tex <- c(tex,
+    sprintf(paste("  \\textbf{(g)} Wall-clock time and \\textbf{(h)} peak memory to make",
+                  "a part library usable, against library size (logarithmic y axis).",
+                  "SYNBICT 1 loads the library into pySBOL2 objects and builds a",
+                  "FlashText trie in every process. SYNBICT 2 builds a part store once",
+                  "per library (\\texttt{-bi}, dashed) and thereafter opens it per",
+                  "process (solid), which is flat in both time and memory. At the",
+                  "%s-part benchmark library the per-process cost is %.1f s and %s MB",
+                  "for SYNBICT 1 against %.1f ms and %.1f MB for SYNBICT 2.",
+                  "The libraries are the 133 CIDAR MoClo parts replicated to between %s",
+                  "and %s parts, each replicate given a distinct identity and about 1 \\%%",
+                  "substitutions, because the real jet libraries end at %s parts. Subsets",
+                  "of the real libraries, run at %s parts, agree with the replicated",
+                  "library to within %d \\%% in both time and memory for SYNBICT 1",
+                  "loading and for the SYNBICT 2 build."),
+            format(real_max, big.mark = ","),
+            v1_at_real$seconds, format(round(v1_at_real$peak_mb), big.mark = ","),
+            1000 * v2_at_real$seconds, v2_at_real$peak_mb,
+            format(LOAD_MIN_PARTS, big.mark = ","),
+            format(max(mem_plot$parts), big.mark = ","),
+            format(real_max, big.mark = ","),
+            paste(format(agree_sizes, big.mark = ","), collapse = " and "),
+            agree_pct))
+}
 tex <- c(tex,
   paste("  Boxes span the interquartile range with the median marked; whiskers reach",
         "the furthest point within 1.5 IQR. Outliers are not drawn, and the linear",
@@ -584,24 +659,29 @@ if (DRAW_MEMORY) {
     "\\caption{%",
     "  \\textbf{What a part library costs to load, against library size.}",
     sprintf(paste("  \\textbf{(a)} Wall-clock time and \\textbf{(b)} peak memory,",
-                  "both axes logarithmic. SYNBICT 1 loads the library into pySBOL2",
+                  "on a logarithmic y axis. SYNBICT 1 loads the library into pySBOL2",
                   "objects and builds a FlashText trie, and pays that cost in every",
                   "process. SYNBICT 2 builds a part store once per library",
                   "(\\texttt{-bi}, dashed) and thereafter opens it per process",
-                  "(solid), which is flat in both time and memory across three",
-                  "orders of magnitude of library size. At the %s-part benchmark",
+                  "(solid), which is flat in both time and memory at every",
+                  "library size measured. At the %s-part benchmark",
                   "library the per-process cost is %.1f s and %s MB for SYNBICT 1",
                   "against %.1f ms and %.1f MB for SYNBICT 2."),
             format(real_max, big.mark = ","),
             v1_at_real$seconds, format(round(v1_at_real$peak_mb), big.mark = ","),
             1000 * v2_at_real$seconds, v2_at_real$peak_mb),
-    sprintf(paste("  Filled markers are subsets of the real jet libraries, to %s",
-                  "parts; open markers are the 133 CIDAR parts replicated to %s,",
-                  "which carry the trend past the real library. The dotted rule",
-                  "marks the real library's size. Peak memory is measured over the",
-                  "whole process tree."),
+    sprintf(paste("  ", "The libraries are the 133 CIDAR MoClo parts replicated to between %s",
+                  "and %s parts, each replicate given a distinct identity and about 1 \\%%",
+                  "substitutions, because the real jet libraries end at %s parts. Subsets",
+                  "of the real libraries, run at %s parts, agree with the replicated",
+                  "library to within %d \\%% in both time and memory for SYNBICT 1",
+                  "loading and for the SYNBICT 2 build.",
+                  "Peak memory is measured over the whole process tree."),
+            format(LOAD_MIN_PARTS, big.mark = ","),
+            format(max(mem_plot$parts), big.mark = ","),
             format(real_max, big.mark = ","),
-            format(max(mem_load$parts), big.mark = ",")),
+            paste(format(agree_sizes, big.mark = ","), collapse = " and "),
+            agree_pct),
     "}",
     "\\label{fig:synbict-loading}"), LOAD_CAPTION_OUT)
   cat("wrote ", LOAD_CAPTION_OUT, "\n", sep = "")
