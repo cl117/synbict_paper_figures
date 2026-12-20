@@ -1,0 +1,44 @@
+{
+ "FlashText exact": {
+  "extra_total": 0,
+  "extra_ge40": 0,
+  "extra_14_39": 0,
+  "extra_9_13": 0
+ },
+ "BLASTN alone": {
+  "extra_total": 0,
+  "extra_ge40": 0,
+  "extra_14_39": 0,
+  "extra_9_13": 0
+ },
+ "BWA exact (fixed)": {
+  "extra_total": 0,
+  "extra_ge40": 0,
+  "extra_14_39": 0,
+  "extra_9_13": 0
+ },
+ "Minimap2 exact (current)": {
+  "extra_total": 0,
+  "extra_ge40": 0,
+  "extra_14_39": 0,
+  "extra_9_13": 0
+ },
+ "BLASTN similar": {
+  "extra_total": 6340,
+  "extra_ge40": 5249,
+  "extra_14_39": 1091,
+  "extra_9_13": 0
+ },
+ "BWA similar": {
+  "extra_total": 4772,
+  "extra_ge40": 4745,
+  "extra_14_39": 27,
+  "extra_9_13": 0
+ },
+ "Minimap2 similar": {
+  "extra_total": 5165,
+  "extra_ge40": 5165,
+  "extra_14_39": 0,
+  "extra_9_13": 0
+ }
+}
