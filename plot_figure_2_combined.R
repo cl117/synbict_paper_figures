@@ -768,7 +768,7 @@ if (DRAW_MEMORY) {
   top <- plot_grid(row1, row3, nrow = 1, rel_widths = c(1.3, 1))
   # top row: a, b, c, f on the left and g, h, i on the right
   fig <- plot_grid(top, row2, ncol = 1, rel_heights = BASE_RH[1:2])
-  FIG_H <- round(ROW_IN * sum(BASE_RH[1:2]), 2)
+  FIG_H <- 8   # 8 in tall so the figure and its caption fit on one journal page
 } else {
   fig <- plot_grid(plotlist = rows, ncol = 1,
                    rel_heights = BASE_RH[seq_along(rows)])
