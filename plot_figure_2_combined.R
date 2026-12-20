@@ -184,7 +184,7 @@ plot_metric <- function(raw_data, y_raw, ylabel, title, log_y = FALSE, show_lege
           strip.clip = "off", panel.spacing.x = unit(5, "pt"),
           panel.grid.major.y = element_line(color = "grey80", linetype = "dashed"))
   vmax <- max(rp$value, na.rm = TRUE)
-  if (log_y) p <- p + scale_y_log10(limits = c(min(rp$value, na.rm=TRUE)*0.5, vmax*1.6),
+  if (log_y) p <- p + scale_y_log10(limits = c(min(rp$value, na.rm=TRUE)*0.5, vmax*12),  # headroom for the legend
                 labels = function(x) format(x, scientific=FALSE, big.mark=",", trim=TRUE))
   else { cy <- as.numeric(quantile(rp$value, 0.99, na.rm=TRUE))*1.1
          p <- p + scale_y_continuous(limits=c(0,cy)) + coord_cartesian(ylim=c(0,cy), clip="off") }
