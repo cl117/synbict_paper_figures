@@ -82,14 +82,14 @@ raw_combined$match_type <- factor(raw_combined$match_type, levels = c("exact","s
 # ── type scale ────────────────────────────────────────────────
 # Every font size in the figure lives here, so the whole thing scales together.
 # Points, except GEOM_LAB, which is ggplot's geom_text unit (~ points / 2.845).
-FS_BASE  <- 13     # theme_classic base: axis titles and anything left unset
-FS_TITLE <- 14     # panel titles
-FS_AXIS  <- 12     # axis tick labels
-FS_LEG   <- 14.5   # legends outside a panel
-FS_LEGIN <- 12     # legends inset inside a panel, where room is tight
-FS_SUB   <- 11.5   # panel e subtitle
-FS_SECT  <- 12.5   # grey section title above each row
-FS_CAP   <- 10     # caption lines under row 4
+FS_BASE  <- 9.33     # theme_classic base: axis titles and anything left unset
+FS_TITLE <- 10.05     # panel titles
+FS_AXIS  <- 8.62     # axis tick labels
+FS_LEG   <- 10.41   # legends outside a panel
+FS_LEGIN <- 8.62     # legends inset inside a panel, where room is tight
+FS_SUB   <- 8.26   # panel e subtitle
+FS_SECT  <- 8.97   # grey section title above each row
+FS_CAP   <- 7.18     # caption lines under row 4
 GEOM_LAB <- 4.1    # bar-value labels drawn with geom_text
 
 # One palette for the three bar panels (d, e, f): blue is the result being
@@ -191,13 +191,13 @@ plot_metric <- function(raw_data, y_raw, ylabel, title, log_y = FALSE, show_lege
   p
 }
 
-p1 <- plot_metric(raw_combined, "time_s", "Time (s)", "Annotation Time (fastest: BLASTN)", log_y = TRUE, show_legend = TRUE) +
+p1 <- plot_metric(raw_combined, "time_s", "Time (s)", "Annotation Time", log_y = TRUE, show_legend = TRUE) +
   theme(legend.position = "inside", legend.position.inside = c(0.98, 0.98),
         legend.justification = c(1, 1), legend.direction = "horizontal",
         legend.title = element_blank(),
         legend.background = element_blank(), legend.key = element_blank())
-p2 <- plot_metric(raw_combined, "num_annotations", "# Annotations", "Annotations (most: BLASTN + Prokka)")
-p3 <- plot_metric(raw_combined, "coverage_pct", "Coverage (%)", "Sequence Coverage (highest: BLASTN + Prokka)")
+p2 <- plot_metric(raw_combined, "num_annotations", "# Annotations", "Annotations")
+p3 <- plot_metric(raw_combined, "coverage_pct", "Coverage (%)", "Sequence Coverage")
 
 # ── dominance panels (computed from the same CSVs) ───────────────────────────
 val_of <- function(df, m) df %>% filter(method == m) %>% select(display_id, val = num_annotations)
@@ -340,7 +340,7 @@ pDiv <- ggplot(div_df) +
   coord_cartesian(ylim = c(-1250, DIV_TOP + 260)) +
   scale_y_continuous(breaks = c(-1000, -500, 0, tf(4700), tf(5000), tf(6000)),
                      labels = c("-1k", "-0.5k", "0", "+4.7k", "+5k", "+6k")) +
-  labs(title = "Missed and extra parts (fewest missed: FlashText)", x = NULL, y = "Missed (-) / extra (+)") +
+  labs(title = "Missed and extra parts", x = NULL, y = "Missed (-) / extra (+)") +
   theme_classic(base_size = FS_BASE) +
   theme(plot.title = element_text(face = "bold", size = FS_TITLE),
         panel.grid.major.y = element_line(color = "grey80", linetype = "dashed"),
@@ -360,13 +360,13 @@ pDiv <- ggplot(div_df) +
 # if (size x print_width / FIG_W) stays at 8 pt or more. The main figure is
 # sized for a ~7 in two-column journal figure, the loading figure for a ~6 in
 # single-column supplement page.
-FIG_W   <- 9.75                   # inches; 12 pt axis text -> 8.0 pt at the
+FIG_W   <- 7                      # inches; 12 pt axis text -> 8.0 pt at the
                                   # 6.5 in \linewidth of the ACS manuscript,
                                   # 8.6 pt in a 7 in two-column figure*
 # Row 1 also carries the match-type legend strip under its panels; row 3 is
 # the loading panels and is drawn only with the memory data.
 BASE_RH <- c(3.4, 1.5, 2.8)   # row 1 is the four stacked panels; they need the height
-ROW_IN  <- 5.5 / 1.95             # inches per unit of BASE_RH
+ROW_IN  <- 9 / 13.82 * 5.5 / 1.95   # inches per unit of BASE_RH
 FIG_H   <- NULL                   # set from the rows actually drawn, below
 LOAD_W  <- 9                      # inches; 12 pt axis text -> 8.0 pt at 6 in
 LOAD_H  <- 5.0
@@ -498,7 +498,7 @@ if (DRAW_MEMORY) {
   # figure's canvas a one-line entry such as "SYNBICT 1: load library + build
   # trie (every process)" is wider than a panel, and the flat open-store line
   # leaves no room at the bottom of either panel anyway.
-  pI <- plot_loading("seconds", "Time (s)", "Loading Time (best: SYNBICT 2)", lab = c(v1 = "SYNBICT 1: load + build trie",
+  pI <- plot_loading("seconds", "Time (s)", "Library Loading Time", lab = c(v1 = "SYNBICT 1: load + build trie",
                                  v2_build = "SYNBICT 2: build store",
                                  v2_open = "SYNBICT 2: open store")) +
     theme(legend.position = "inside", legend.position.inside = c(0.98, 0.38),
@@ -507,7 +507,7 @@ if (DRAW_MEMORY) {
           legend.key.height = unit(0.9, "lines"), legend.key.width = unit(1.2, "lines"),
           legend.spacing.y = unit(0, "pt"), legend.margin = margin(0, 0, 0, 0),
           legend.background = element_blank(), legend.key = element_blank())
-  pJ <- plot_loading("peak_mb", "Memory (MB)", "Loading Memory (best: SYNBICT 2)") +
+  pJ <- plot_loading("peak_mb", "Memory (MB)", "Library Loading Memory") +
     theme(legend.position = "none")
 
   leg_stage <- get_legend(
@@ -604,7 +604,7 @@ if (DRAW_MEMORY) {
     scale_y_continuous(expand = expansion(mult = c(0, 0.30)),
                        labels = function(x) ifelse(x == 0, "0",
                                                    paste0(format(x / 1000, trim = TRUE), "k"))) +
-    labs(title = "Peak memory (lowest: BWA)", x = NULL, y = "Memory (MB)") +
+    labs(title = "Peak memory", x = NULL, y = "Memory (MB)") +
     theme_classic(base_size = FS_BASE) +
     theme(plot.title = element_text(face = "bold", size = FS_TITLE),
           axis.text.y = element_text(size = FS_AXIS),
@@ -647,6 +647,10 @@ leg <- get_legend(
 leg_cell <- plot_grid(NULL, leg, ncol = 2, rel_widths = c(0.15, 1))
 # a, f, b, c stack in that order and share one x axis: the tool labels are drawn
 # only under the bottom panel (c). f uses the same five tool slots as a to c.
+# Gold star marking the best item in each panel (see the panel titles for the criterion).
+BEST <- function(x, y) annotate("text", x = x, y = y, label = "\u2605", colour = "#E0A800", size = 6)
+pDiv <- pDiv + BEST(5, 300) + BEST(6, 300) # h: zero missed, BWA and BLASTN with exhaustive pass
+pDiv <- pDiv + BEST(7, tf(6340) + 90)     # h: SYNBICT 2 BLASTN sim. + exh. (its bar top is tf(6340))
 row1_panels <- if (DRAW_MEMORY) pad(p1, p2, p3, pK) else pad(p1, p2, p3)
 row1_labels <- if (DRAW_MEMORY) c("a", "b", "c", "d") else c("a", "b", "c")
 NO_X <- theme(axis.text.x = element_blank(), axis.title.x = element_blank())
@@ -702,7 +706,7 @@ plot_index_size <- function() {
     # Upper limit leaves an empty band above the lines for the legend.
     scale_y_log10(limits = c(0.3, 1e5), breaks = c(1, 10, 100, 1000, 10000, 1e5),
                   labels = log_lab) +
-    labs(title = "Size (smallest: BLASTN index)", x = "Library size (parts)",
+    labs(title = "Size by representation", x = "Library size (parts)",
          y = "Size (MB)") +
     theme_classic(base_size = FS_BASE) +
     theme(plot.title = element_text(face = "bold", size = FS_TITLE),
@@ -819,7 +823,7 @@ tex <- c(
   "  \\textbf{Annotation quality, speed and memory for SYNBICT and three",
   "  sequence aligners.}",
   sprintf(paste("  \\textbf{(a--c)} Tool comparison on the same %s Addgene plasmids:",
-                "BLASTN is the most accurate at competitive speed. SYNBICT (FlashText) is grey and",
+                "SYNBICT 1 (FlashText) is grey and",
                 "the aligners are blue. White boxes are exact matching, light blue boxes",
                 "similarity matching; FlashText has no similarity mode. Right of the dashed rule, hatched light blue, is BLASTN",
                 "similarity matching with a Prokka pre-pass, which adds gene",
