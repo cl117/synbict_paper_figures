@@ -475,7 +475,7 @@ if (DRAW_MEMORY) {
       geom_line(aes(colour = stage, linetype = stage, group = key),
                 linewidth = 0.7, lineend = "round") +
       geom_point(aes(colour = stage, fill = stage), shape = 21,
-                 size = 2.1, stroke = 0.85) +
+                 size = 1.5, stroke = 0.7) +
       scale_colour_manual(values = STAGE_COL, labels = lab, name = NULL) +
       scale_fill_manual(values = STAGE_FILL, labels = lab, name = NULL) +
       scale_linetype_manual(values = STAGE_LTY, labels = lab, name = NULL) +
