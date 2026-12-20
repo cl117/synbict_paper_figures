@@ -651,7 +651,7 @@ leg_cell <- plot_grid(NULL, leg, ncol = 2, rel_widths = c(0.15, 1))
 BEST <- function(x, y) annotate("text", x = x, y = y, label = "\u2605", colour = "#E0A800", size = 6)
 # the '0' labels render about 0.12 x units right of their tick, so the stars follow the text
 pDiv <- pDiv + BEST(5.12, 300) + BEST(6.12, 300) # h: zero missed, BWA and BLASTN with exhaustive pass
-pDiv <- pDiv + BEST(7, tf(6340) + 90)     # h: SYNBICT 2 BLASTN sim. + exh. (its bar top is tf(6340))
+pDiv <- pDiv + BEST(7, tf(6340) + 190)     # h: SYNBICT 2 BLASTN sim. + exh. (its bar top is tf(6340))
 row1_panels <- if (DRAW_MEMORY) pad(p1, p2, p3, pK) else pad(p1, p2, p3)
 row1_labels <- if (DRAW_MEMORY) c("a", "b", "c", "d") else c("a", "b", "c")
 NO_X <- theme(axis.text.x = element_blank(), axis.title.x = element_blank())
