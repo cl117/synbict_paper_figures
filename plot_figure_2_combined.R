@@ -82,15 +82,15 @@ raw_combined$match_type <- factor(raw_combined$match_type, levels = c("exact","s
 # ── type scale ────────────────────────────────────────────────
 # Every font size in the figure lives here, so the whole thing scales together.
 # Points, except GEOM_LAB, which is ggplot's geom_text unit (~ points / 2.845).
-FS_BASE  <- 9.33     # theme_classic base: axis titles and anything left unset
-FS_TITLE <- 10.05     # panel titles
-FS_AXIS  <- 8.62     # axis tick labels
-FS_LEG   <- 10.41   # legends outside a panel
-FS_LEGIN <- 8.62     # legends inset inside a panel, where room is tight
-FS_SUB   <- 8.26   # panel e subtitle
-FS_SECT  <- 8.97   # grey section title above each row
-FS_CAP   <- 7.18     # caption lines under row 4
-GEOM_LAB <- 4.1    # bar-value labels drawn with geom_text
+FS_BASE  <- 8     # theme_classic base: axis titles and anything left unset
+FS_TITLE <- 8     # panel titles
+FS_AXIS  <- 8     # axis tick labels
+FS_LEG   <- 8   # legends outside a panel
+FS_LEGIN <- 8     # legends inset inside a panel, where room is tight
+FS_SUB   <- 8   # panel e subtitle
+FS_SECT  <- 8   # grey section title above each row
+FS_CAP   <- 8     # caption lines under row 4
+GEOM_LAB <- 2.8    # bar-value labels drawn with geom_text
 
 # One palette for the three bar panels (d, e, f): blue is the result being
 # argued for, grey is the baseline it is measured against.
@@ -170,8 +170,8 @@ plot_metric <- function(raw_data, y_raw, ylabel, title, log_y = FALSE, show_lege
     scale_colour_manual(values = TOOL_COL, guide = "none") +
     # white = exact, grey = similarity; the tool shows in the box outline and the x label
     scale_fill_manual(values = c(exact = "white", similar = "#AED6F1", prokka = PROKKA_FILL),
-                      breaks = c("exact", "similar", "prokka"),
-                      labels = c(exact = "exact", similar = "similar", prokka = "BLASTN + Prokka"),
+                      breaks = c("exact", "similar"),
+                      labels = c(exact = "exact", similar = "similar"),
                       name = "Match type", drop = FALSE) +
     labs(title = title, y = ylabel, x = NULL) +
     theme_classic(base_size = FS_BASE) +
@@ -180,7 +180,7 @@ plot_metric <- function(raw_data, y_raw, ylabel, title, log_y = FALSE, show_lege
           legend.position = if (show_legend) "bottom" else "none",
           legend.title = element_text(size = FS_LEG), legend.text = element_text(size = FS_LEG),
           strip.background = element_rect(fill = "grey90", colour = NA),
-          strip.text = element_text(size = FS_AXIS - 1.5, margin = margin(3, 0, 3, 0)),
+          strip.text = element_text(size = FS_AXIS, margin = margin(3, 0, 3, 0)),
           strip.clip = "off", panel.spacing.x = unit(5, "pt"),
           panel.grid.major.y = element_line(color = "grey80", linetype = "dashed"))
   vmax <- max(rp$value, na.rm = TRUE)
@@ -266,15 +266,15 @@ bp_panel <- function(rows, xl, lab_rows, show_y, leg = FALSE, brks = NULL) {
               colour = "grey55", linewidth = 0.25) +
     geom_text(data = tt, aes(x = total + 15, y = y,
                              label = format(total, big.mark = ",")),
-              hjust = 0, fontface = "bold", size = 3.3) +
+              hjust = 0, fontface = "bold", size = 2.8) +
     scale_fill_manual(values = CL_COL, name = NULL, drop = FALSE) +
     scale_y_continuous(breaks = as.numeric(names(ylabs)), labels = ylabs,
                        limits = c(0.4, length(rows) + 0.6), expand = c(0, 0)) +
     coord_cartesian(xlim = xl) +
     labs(x = NULL, y = NULL) +
     theme_classic(base_size = FS_BASE) +
-    theme(axis.text.x = element_text(size = FS_AXIS - 2),
-          axis.text.y = if (show_y) element_text(size = FS_AXIS - 2.5, lineheight = 0.95)
+    theme(axis.text.x = element_text(size = FS_AXIS),
+          axis.text.y = if (show_y) element_text(size = FS_AXIS, lineheight = 0.95)
                         else element_blank(),
           axis.ticks.y = if (show_y) element_line() else element_blank(),
           axis.line.y = if (show_y) element_line() else element_blank(),
@@ -330,7 +330,7 @@ pDiv <- ggplot(div_df) +
             colour = "grey55", linewidth = 0.25) +
   geom_hline(yintercept = 0, linewidth = 0.4) +
   geom_text(data = div_tot, aes(x = x, y = ypos, label = lab, vjust = vj, colour = tcol),
-            fontface = "bold", size = 3.3) +
+            fontface = "bold", size = 2.8) +
   scale_colour_identity() +
   scale_fill_manual(values = FK_COL, breaks = paste("blue", CL_LEV), labels = CL_LEV,
                     name = NULL, drop = FALSE) +
@@ -344,12 +344,12 @@ pDiv <- ggplot(div_df) +
   theme_classic(base_size = FS_BASE) +
   theme(plot.title = element_text(face = "bold", size = FS_TITLE),
         panel.grid.major.y = element_line(color = "grey80", linetype = "dashed"),
-        axis.text.x = element_text(size = FS_AXIS - 1, lineheight = 0.9,
+        axis.text.x = element_text(size = FS_AXIS, lineheight = 0.9,
                                    angle = 45, hjust = 1, vjust = 1),
-        axis.text.y = element_text(size = FS_AXIS - 1),
+        axis.text.y = element_text(size = FS_AXIS),
         legend.position = "inside", legend.position.inside = c(0.02, 0.98),
         legend.justification = c(0, 1), legend.direction = "horizontal",
-        legend.text = element_text(size = FS_LEGIN - 2),
+        legend.text = element_text(size = FS_LEGIN),
         legend.background = element_blank(), legend.key = element_blank(),
         plot.margin = margin(4, 8, 4, 28, "pt"))
 # The three length classes share one legend, drawn under the panel.
@@ -503,7 +503,7 @@ if (DRAW_MEMORY) {
                                  v2_open = "SYNBICT 2: open store")) +
     theme(legend.position = "inside", legend.position.inside = c(0.98, 0.38),
           legend.justification = c(1, 0.5), legend.direction = "vertical",
-          legend.text = element_text(size = FS_LEGIN - 3, lineheight = 0.9),
+          legend.text = element_text(size = FS_LEGIN, lineheight = 0.9),
           legend.key.height = unit(0.9, "lines"), legend.key.width = unit(1.2, "lines"),
           legend.spacing.y = unit(0, "pt"), legend.margin = margin(0, 0, 0, 0),
           legend.background = element_blank(), legend.key = element_blank())
@@ -588,7 +588,7 @@ if (DRAW_MEMORY) {
                                    "Trie" = "white", "Alignment" = "white"),
                         guide = "none") +
     geom_text(data = ks, aes(tool, mean_mb, label = format(round(mean_mb), big.mark = ",", trim = TRUE)),
-              inherit.aes = FALSE, vjust = -0.5, fontface = "bold", size = GEOM_LAB + 0.2) +
+              inherit.aes = FALSE, vjust = -0.5, fontface = "bold", size = GEOM_LAB) +
     # Purple and lavender: no other panel uses them, so the SYNBICT 2 bars stand out.
     # Base is grey: process start-up, shown in the legend as such.
     scale_fill_manual(values = c("grey:Base" = "#B8B8B8", "grey:SBOL library" = "#E0E0E0",
@@ -610,7 +610,7 @@ if (DRAW_MEMORY) {
           axis.text.y = element_text(size = FS_AXIS),
           axis.text.x = element_text(angle = 32, hjust = 1, size = FS_AXIS),
           legend.position = "inside", legend.position.inside = c(1, 1),
-          legend.justification = c(1, 1), legend.text = element_text(size = FS_LEGIN - 2),
+          legend.justification = c(1, 1), legend.text = element_text(size = FS_LEGIN),
           legend.key.size = unit(0.6, "lines"),
           legend.spacing.y = unit(1, "pt"), legend.margin = margin(0, 0, 0, 0),
           legend.background = element_blank(), legend.key = element_blank(),
@@ -619,7 +619,7 @@ if (DRAW_MEMORY) {
 }
 
 # ── assemble: 3 titled rows ──────────────────────────────────────────────────
-LB <- 18  # panel-letter size (Nature/Cell style)
+LB <- 8  # panel letters, same size as the text
 pad <- function(...) lapply(list(...), function(p)
   p + theme(plot.margin = margin(5.5, 5.5, 5.5, 18, "pt")))
 SHOW_TITLES <- SHOW_TEXT
@@ -642,7 +642,7 @@ noted <- function(p, ...) {
 leg <- get_legend(
   plot_metric(raw_combined, "num_annotations", "# Annotations", "Annotations",
               show_legend = TRUE) +
-    theme(legend.text = element_text(size = FS_LEGIN - 2),
+    theme(legend.text = element_text(size = FS_LEGIN),
           legend.key.width = unit(1.2, "lines")))
 leg_cell <- plot_grid(NULL, leg, ncol = 2, rel_widths = c(0.15, 1))
 # a, f, b, c stack in that order and share one x axis: the tool labels are drawn
@@ -714,7 +714,7 @@ plot_index_size <- function() {
           axis.text = element_text(size = FS_AXIS),
           panel.grid.major.y = element_line(color = "grey80", linetype = "dashed"),
           legend.position = "inside", legend.position.inside = c(0.02, 0.98),
-          legend.justification = c(0, 1), legend.text = element_text(size = FS_LEGIN - 2),
+          legend.justification = c(0, 1), legend.text = element_text(size = FS_LEGIN),
           legend.key.size = unit(0.5, "lines"), legend.background = element_blank(),
           legend.key = element_blank(), legend.spacing.y = unit(0, "pt"),
           legend.margin = margin(0, 0, 0, 0))
